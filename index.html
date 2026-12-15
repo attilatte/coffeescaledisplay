@@ -5,6 +5,7 @@
 <style>
 :root{color-scheme:light;--bg:#e9ede6;--card:#fff;--ink:#1f2a22;--accent:#8e2f3c;--line:#c5cec1}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151b17;--card:#202922;--ink:#e6ece3;--accent:#e0808c;--line:#3a473d}}
+[hidden]{display:none!important}
 body{margin:0 auto;max-width:480px;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
 .lcd{background:#14201a;color:#b9f2c4;border-radius:20px;padding:16px;text-align:center}
 .lcd b{display:block;font-size:64px;font-variant-numeric:tabular-nums}
@@ -13,45 +14,93 @@ h2{font-size:18px;margin:0 0 8px}
 input,select,textarea,button{font:inherit;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 input,select,textarea{width:100%;margin-bottom:8px}
 button{cursor:pointer}
-.main{background:var(--accent);color:var(--card);border:0}
+.main,.tab.on{background:var(--accent);color:var(--card);border:0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-li{margin-bottom:6px}p{white-space:pre-line}
+nav{margin-bottom:12px}
+li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
+.rec{list-style:none;padding:0}.rec span{display:block;margin-bottom:4px}
+.rec button{padding:6px 12px}.rec .row{flex-wrap:nowrap}
+.muted{opacity:.75;font-size:14px}
 </style></head><body>
-<div class="lcd"><b id="w">--.- g</b><div id="t">0:00</div><div id="f">0.0 g/s</div><div id="s">Balance non connectée</div></div>
-<pre id="dbg" style="white-space:pre-wrap;font-size:12px"></pre>
-<pre id="raw" style="white-space:pre-wrap;font-size:11px;word-break:break-all"></pre>
-<div class="row" style="margin-top:8px"><button class="main" id="co">Connecter</button><button id="ta">Tare</button><button id="go">Chrono</button><button id="rz">Zéro</button></div>
+<nav class="row"><button class="tab" id="n1">Préparer</button><button class="tab" id="n2">Recettes</button></nav>
 
-<section><h2>Préparer</h2><select id="sel"></select><p id="detail"></p>
-<button class="main" id="log">Enregistrer cette extraction</button></section>
+<main id="p1">
+ <div class="lcd"><b id="w">--.- g</b><div id="t">0:00</div><div id="f">0.0 g/s</div><div id="s">Balance non connectée</div></div>
+ <div class="row" style="margin-top:8px"><button class="main" id="co">Connecter</button><button id="ta">Tare</button><button id="go">Chrono</button><button id="rz">Zéro</button></div>
+ <section><h2>Préparer</h2><select id="sel"></select><p id="detail"></p><p id="reste" class="muted"></p>
+ <button class="main" id="log">Enregistrer cette extraction</button></section>
+ <section><h2>Carnet</h2><ul id="hist"></ul><p id="vide" class="muted">Aucune extraction enregistrée.</p></section>
+ <details style="margin-top:12px"><summary class="muted">Diagnostic Bluetooth</summary>
+  <pre id="dbg" style="white-space:pre-wrap;font-size:12px"></pre>
+  <pre id="raw" style="white-space:pre-wrap;font-size:11px;word-break:break-all"></pre></details>
+</main>
 
-<section><h2>Nouveau café</h2><input id="cn" placeholder="Nom du café"><input id="cr" placeholder="Torréfacteur, origine"><button id="ac">Ajouter le café</button></section>
+<main id="p2" hidden>
+ <section><h2 id="rt">Nouvelle recette</h2><select id="rc"></select><input id="rn" placeholder="Nom (ex. V60 du matin)">
+ <div class="row"><input id="rd" inputmode="decimal" placeholder="Café (g)"><input id="re" inputmode="decimal" placeholder="Eau (g)"></div>
+ <input id="rm" placeholder="Mouture, température"><textarea id="rs" rows="4" placeholder="Étapes, une par ligne"></textarea>
+ <div class="row"><button class="main" id="ar">Ajouter la recette</button><button id="an" hidden>Annuler</button></div><p id="rmsg" class="muted"></p></section>
+ <section><h2>Mes recettes</h2><ul class="rec" id="rl"></ul><p id="rvide" class="muted">Aucune recette pour l’instant.</p></section>
+ <section><h2>Mes cafés</h2><input id="cn" placeholder="Nom du café"><input id="cr" placeholder="Torréfacteur, origine"><button id="ac">Ajouter le café</button><ul id="cl"></ul></section>
+</main>
 
-<section><h2>Nouvelle recette</h2><select id="rc"></select><input id="rn" placeholder="Nom (ex. V60 du matin)">
-<div class="row"><input id="rd" inputmode="decimal" placeholder="Café (g)"><input id="re" inputmode="decimal" placeholder="Eau (g)"></div>
-<input id="rm" placeholder="Mouture, température"><textarea id="rs" rows="3" placeholder="Étapes, une par ligne"></textarea><button id="ar">Ajouter la recette</button></section>
-
-<section><h2>Carnet</h2><ul id="hist"></ul></section>
 <script>
 const $=id=>document.getElementById(id);
-let db={c:[],r:[],h:[]};
+let db={c:[],r:[],h:[]},ed=null;
 try{db=JSON.parse(localStorage.getItem('cafe'))||db}catch(e){}
-const save=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){$('s').textContent='Sauvegarde impossible'}render()};
+const save=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){alert('Sauvegarde impossible dans ce navigateur')}render()};
 function opts(el,items,vide){const v=el.value;el.replaceChildren(...(items.length?items.map((x,i)=>new Option(x,i)):[new Option(vide,'')]));if(items[v])el.value=v}
+function li(texte,...btns){const l=document.createElement('li'),s=document.createElement('span');s.textContent=texte;l.append(s);if(btns.length){const r=document.createElement('div');r.className='row';r.append(...btns);l.append(r)}return l}
+function btn(txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=fn;return b}
+
+// Pages
+function page(n){
+ $('p1').hidden=n!==1;$('p2').hidden=n!==2;
+ $('n1').classList.toggle('on',n===1);$('n2').classList.toggle('on',n===2);
+}
+const route=()=>page(location.hash==='#recettes'?2:1);
+$('n1').onclick=()=>{location.hash='preparer'};
+$('n2').onclick=()=>{location.hash='recettes'};
+onhashchange=route;
+
+// Recettes
+function vider(){ed=null;['rn','rd','re','rm','rs'].forEach(i=>$(i).value='');$('rt').textContent='Nouvelle recette';$('ar').textContent='Ajouter la recette';$('an').hidden=true;$('rmsg').textContent=''}
+function editer(i){
+ const r=db.r[i];ed=i;
+ $('rc').value=Math.max(0,db.c.findIndex(x=>x.n===r.c));
+ $('rn').value=r.n;$('rd').value=r.d;$('re').value=r.e;$('rm').value=r.m;$('rs').value=r.s;
+ $('rt').textContent='Modifier la recette';$('ar').textContent='Mettre à jour';$('an').hidden=false;scrollTo(0,0);
+}
+$('an').onclick=vider;
+$('ar').onclick=()=>{
+ const c=db.c[$('rc').value];
+ if(!c){$('rmsg').textContent='Ajoute d’abord un café (en bas de la page).';return}
+ if(!$('rn').value){$('rmsg').textContent='Donne un nom à la recette.';return}
+ const r={c:c.n,n:$('rn').value,d:$('rd').value,e:$('re').value,m:$('rm').value,s:$('rs').value};
+ if(ed===null)db.r.push(r);else db.r[ed]=r;
+ vider();save();$('rmsg').textContent='Recette enregistrée.';
+};
+function suppr(i,b){
+ if(b.textContent!=='Confirmer ?'){b.textContent='Confirmer ?';setTimeout(()=>{b.textContent='Supprimer'},3000);return}
+ db.r.splice(i,1);if(ed===i)vider();save();
+}
+$('ac').onclick=()=>{if(!$('cn').value)return;db.c.push({n:$('cn').value,o:$('cr').value});$('cn').value=$('cr').value='';save()};
+
 function render(){
  opts($('rc'),db.c.map(c=>c.n),'Ajoute d’abord un café');
  opts($('sel'),db.r.map(r=>r.n+' ('+r.c+')'),'Aucune recette pour l’instant');
  const r=db.r[$('sel').value];
- $('detail').textContent=r?`${r.d} g de café, ${r.e} g d’eau\n${r.m}\n${r.s}`:'';
- $('hist').replaceChildren(...db.h.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+ $('detail').textContent=r?`${r.d} g de café, ${r.e} g d’eau\n${r.m}\n${r.s}`:'';reste();
+ $('hist').replaceChildren(...db.h.map(t=>li(t)));$('vide').hidden=db.h.length>0;
+ $('rl').replaceChildren(...db.r.map((x,i)=>{const s=btn('Supprimer',e=>suppr(i,e.target));return li(`${x.n} (${x.c}) : ${x.d} g / ${x.e} g`,btn('Modifier',()=>editer(i)),s)}));
+ $('rvide').hidden=db.r.length>0;
+ $('cl').replaceChildren(...db.c.map(c=>li(c.o?`${c.n} (${c.o})`:c.n)));
 }
+function reste(){const r=db.r[$('sel').value];$('reste').textContent=r&&r.e?`Eau : ${poids.toFixed(0)} / ${r.e} g`:''}
 $('sel').onchange=render;
-$('ac').onclick=()=>{if(!$('cn').value)return;db.c.push({n:$('cn').value,o:$('cr').value});$('cn').value=$('cr').value='';save()};
-$('ar').onclick=()=>{const c=db.c[$('rc').value];if(!c||!$('rn').value)return;
- db.r.push({c:c.n,n:$('rn').value,d:$('rd').value,e:$('re').value,m:$('rm').value,s:$('rs').value});
- ['rn','rd','re','rm','rs'].forEach(i=>$(i).value='');save()};
 
-let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve();
+// Balance
+let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve(),jr=[],fl=[];
 const heure=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
 $('log').onclick=()=>{const r=db.r[$('sel').value];if(!r)return;
  db.h.unshift(`${new Date().toLocaleDateString('fr-CH')} : ${r.n}, ${r.c}, ${poids.toFixed(1)} g en ${heure()}`);save()};
@@ -63,7 +112,6 @@ function send(type,data){
  const msg=new Uint8Array([0xef,0xdd,type,...data,a&255,b&255]);
  file=file.then(()=>ch.properties.writeWithoutResponse?ch.writeValueWithoutResponse(msg):ch.writeValue(msg)).catch(()=>{});
 }
-let jr=[],fl=[];
 function recu(e){
  const oct=new Uint8Array(e.target.value.buffer);
  jr.unshift(e.target.uuid.slice(4,8)+': '+[...oct].map(x=>x.toString(16).padStart(2,'0')).join(' '));
@@ -79,6 +127,7 @@ function recu(e){
    const now=Date.now();fl.push([now,v]);while(fl.length&&now-fl[0][0]>2000)fl.shift();
    const dt=(now-fl[0][0])/1000;
    $('f').textContent=(dt>=0.5?Math.max(0,(v-fl[0][1])/dt):0).toFixed(1)+' g/s';
+   reste();
   }
  }
 }
@@ -86,9 +135,9 @@ let etape='';
 async function connecter(){
  if(!navigator.bluetooth){$('s').textContent='Ce navigateur ne gère pas le Bluetooth';return}
  try{
+  etape='choix de l’appareil';
   const b=n=>'0000'+n+'-0000-1000-8000-00805f9b34fb';
   const services=[b('1820'),b('ffe0'),b('fff0'),b('ffe5'),b('ff00'),'49535343-fe7d-4ae5-8fa9-9fafd205e455','6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
-  etape='choix de l’appareil';
   let dev;
   try{
    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'ACAIA'},{namePrefix:'PROCH'},{namePrefix:'PEARL'},{namePrefix:'LUNAR'}],optionalServices:services});
@@ -102,10 +151,10 @@ async function connecter(){
   const gatt=await dev.gatt.connect();
   etape='lecture des services';
   let lire,ecrire,liste='';const tous=[];
-  for(const s of await gatt.getPrimaryServices())for(const c of await s.getCharacteristics()){
-   const p=Object.keys(c.properties).filter(k=>c.properties[k]).join(',');
+  for(const sv of await gatt.getPrimaryServices())for(const c of await sv.getCharacteristics()){
    if(c.properties.notify)tous.push(c);
-   liste+=s.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+' : '+p+'\n';
+   const p=Object.keys(c.properties).filter(k=>c.properties[k]).join(',');
+   liste+=sv.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+' : '+p+'\n';
    if(c.uuid.startsWith('00002a80'))lire=ecrire=c;
    else if(c.uuid.startsWith('49535343-1e4d'))lire=c;
    else if(c.uuid.startsWith('49535343-8841'))ecrire=c;
@@ -121,7 +170,7 @@ async function connecter(){
   const neuf=lire.uuid.startsWith('49535343');
   send(11,neuf?[0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x30,0x31,0x32,0x33,0x34]:Array(15).fill(0x2d));
   await new Promise(r=>setTimeout(r,400));
-  send(12,[9,0,1,1,2,2,5,3,4]);            // demande le poids
+  send(12,[9,0,1,1,2,2,5,3,4]);
   clearInterval(hb);hb=setInterval(()=>send(0,[2,0]),2500);
   dev.addEventListener('gattserverdisconnected',()=>{clearInterval(hb);ch=null;$('s').textContent='Balance déconnectée (étape : '+etape+')'},{once:true});
   $('s').textContent='Connectée à '+dev.name;
@@ -131,5 +180,5 @@ $('co').onclick=connecter;
 $('ta').onclick=()=>{fl=[];send(4,[0])};
 $('go').onclick=()=>{if(tick){clearInterval(tick);tick=null;send(13,[0,2]);$('go').textContent='Chrono';return}send(13,[0,0]);$('go').textContent='Stop';tick=setInterval(()=>{sec++;$('t').textContent=heure()},1000)};
 $('rz').onclick=()=>{clearInterval(tick);tick=null;sec=0;$('t').textContent=heure();$('go').textContent='Chrono';send(13,[0,2]);send(13,[0,1])};
-render();
+render();route();
 </script></body></html>
