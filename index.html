@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon carnet café</title>
+<style>
+:root{color-scheme:light;--bg:#e9ede6;--card:#fff;--ink:#1f2a22;--accent:#8e2f3c;--line:#c5cec1}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151b17;--card:#202922;--ink:#e6ece3;--accent:#e0808c;--line:#3a473d}}
+body{margin:0 auto;max-width:480px;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+.lcd{background:#14201a;color:#b9f2c4;border-radius:20px;padding:16px;text-align:center}
+.lcd b{display:block;font-size:64px;font-variant-numeric:tabular-nums}
+section{background:var(--card);border-radius:12px;padding:12px;margin-top:12px}
+h2{font-size:18px;margin:0 0 8px}
+input,select,textarea,button{font:inherit;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input,select,textarea{width:100%;margin-bottom:8px}
+button{cursor:pointer}
+.main{background:var(--accent);color:var(--card);border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+li{margin-bottom:6px}p{white-space:pre-line}
+</style></head><body>
+<div class="lcd"><b id="w">--.- g</b><div id="t">0:00</div><div id="s">Balance non connectée</div></div>
+<div class="row" style="margin-top:8px"><button class="main" id="co">Connecter</button><button id="ta">Tare</button><button id="go">Chrono</button><button id="rz">Zéro</button></div>
+
+<section><h2>Préparer</h2><select id="sel"></select><p id="detail"></p>
+<button class="main" id="log">Enregistrer cette extraction</button></section>
+
+<section><h2>Nouveau café</h2><input id="cn" placeholder="Nom du café"><input id="cr" placeholder="Torréfacteur, origine"><button id="ac">Ajouter le café</button></section>
+
+<section><h2>Nouvelle recette</h2><select id="rc"></select><input id="rn" placeholder="Nom (ex. V60 du matin)">
+<div class="row"><input id="rd" inputmode="decimal" placeholder="Café (g)"><input id="re" inputmode="decimal" placeholder="Eau (g)"></div>
+<input id="rm" placeholder="Mouture, température"><textarea id="rs" rows="3" placeholder="Étapes, une par ligne"></textarea><button id="ar">Ajouter la recette</button></section>
+
+<section><h2>Carnet</h2><ul id="hist"></ul></section>
+<script>
+const $=id=>document.getElementById(id);
+let db={c:[],r:[],h:[]};
+try{db=JSON.parse(localStorage.getItem('cafe'))||db}catch(e){}
+const save=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){$('s').textContent='Sauvegarde impossible'}render()};
+function opts(el,items,vide){const v=el.value;el.replaceChildren(...(items.length?items.map((x,i)=>new Option(x,i)):[new Option(vide,'')]));if(items[v])el.value=v}
+function render(){
+ opts($('rc'),db.c.map(c=>c.n),'Ajoute d’abord un café');
+ opts($('sel'),db.r.map(r=>r.n+' ('+r.c+')'),'Aucune recette pour l’instant');
+ const r=db.r[$('sel').value];
+ $('detail').textContent=r?`${r.d} g de café, ${r.e} g d’eau\n${r.m}\n${r.s}`:'';
+ $('hist').replaceChildren(...db.h.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+}
+$('sel').onchange=render;
+$('ac').onclick=()=>{if(!$('cn').value)return;db.c.push({n:$('cn').value,o:$('cr').value});$('cn').value=$('cr').value='';save()};
+$('ar').onclick=()=>{const c=db.c[$('rc').value];if(!c||!$('rn').value)return;
+ db.r.push({c:c.n,n:$('rn').value,d:$('rd').value,e:$('re').value,m:$('rm').value,s:$('rs').value});
+ ['rn','rd','re','rm','rs'].forEach(i=>$(i).value='');save()};
+
+let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve();
+const heure=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+$('log').onclick=()=>{const r=db.r[$('sel').value];if(!r)return;
+ db.h.unshift(`${new Date().toLocaleDateString('fr-CH')} : ${r.n}, ${r.c}, ${poids.toFixed(1)} g en ${heure()}`);save()};
+
+// Protocole Acaia : EF DD, type, données, 2 octets de contrôle
+function send(type,data){
+ if(!ch)return;
+ let a=0,b=0;data.forEach((v,i)=>i%2?b+=v:a+=v);
+ const msg=new Uint8Array([0xef,0xdd,type,...data,a&255,b&255]);
+ file=file.then(()=>ch.properties.writeWithoutResponse?ch.writeValueWithoutResponse(msg):ch.writeValue(msg)).catch(()=>{});
+}
+function recu(e){
+ buf.push(...new Uint8Array(e.target.value.buffer));
+ while(buf.length>3){
+  if(buf[0]!==0xef||buf[1]!==0xdd){buf.shift();continue}
+  const len=buf[3]+5;if(buf.length<len)return;
+  const m=buf.splice(0,len);
+  if(m[2]===12&&m[4]===5){
+   let v=(m[5]|m[6]<<8|m[7]<<16)/10**m[9];if(m[10]&2)v=-v;
+   poids=v;$('w').textContent=v.toFixed(1)+' g';
+  }
+ }
+}
+async function connecter(){
+ if(!navigator.bluetooth){$('s').textContent='Ce navigateur ne gère pas le Bluetooth';return}
+ try{
+  const services=[0x1820,'49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
+  $('s').textContent='Connexion…';buf=[];
+  const gatt=await dev.gatt.connect();
+  let lire,ecrire;
+  for(const s of await gatt.getPrimaryServices())for(const c of await s.getCharacteristics()){
+   if(c.uuid.startsWith('00002a80'))lire=ecrire=c;
+   if(c.uuid.startsWith('49535343-1e4d'))lire=c;
+   if(c.uuid.startsWith('49535343-8841'))ecrire=c;
+  }
+  if(!lire||!ecrire)throw new Error('balance non reconnue');
+  await lire.startNotifications();lire.addEventListener('characteristicvaluechanged',recu);ch=ecrire;
+  send(11,Array(15).fill(0x2d));           // identification
+  send(12,[9,0,1,1,2,2,5,3,4]);            // demande le poids
+  clearInterval(hb);hb=setInterval(()=>send(0,[2,0]),2500);
+  dev.addEventListener('gattserverdisconnected',()=>{clearInterval(hb);ch=null;$('s').textContent='Balance déconnectée'},{once:true});
+  $('s').textContent='Connectée à '+dev.name;
+ }catch(e){$('s').textContent='Échec : '+e.message}
+}
+$('co').onclick=connecter;
+$('ta').onclick=()=>send(4,[0]);
+$('go').onclick=()=>{if(tick){clearInterval(tick);tick=null;return}tick=setInterval(()=>{sec++;$('t').textContent=heure()},1000)};
+$('rz').onclick=()=>{clearInterval(tick);tick=null;sec=0;$('t').textContent=heure()};
+render();
+</script></body></html>
