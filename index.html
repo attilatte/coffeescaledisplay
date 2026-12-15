@@ -138,7 +138,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .fold .fi{width:30px;height:30px;border-radius:50%;background:var(--purple);position:relative;flex:none}
 .fold .fi::before,.fold .fi::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2.5px;margin:-1.25px 0 0 -7px;background:#000;border-radius:2px;transition:transform .2s}
 .fold .fi::after{transform:rotate(90deg)}.fold.open .fi::after{transform:rotate(0)}
-.fold #cbody,.fold #gbody{margin-top:12px}.fold #gm:empty{display:none}#gbody .lb select{display:block;width:100%;margin-top:4px}
+.fold #cbody,.fold #gbody,.fold #rbody{margin-top:12px}.fold #rmsg:empty{display:none}.fold #gm:empty{display:none}#gbody .lb select{display:block;width:100%;margin-top:4px}
 .gcard .cc-b{border-left-color:var(--purple);display:flex;flex-direction:column;justify-content:center}.gcard .gc-br{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:2px}.gcard .gc-n{font-size:20px}.gcard .cc-a{flex-direction:row;width:auto}.gcard .ib{width:52px;min-height:56px}.gcard .ib+.ib{border-top:0;border-left:1px solid #2a2a2a}.fold #cm:empty{display:none}
 
 .ccard .cc-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -164,6 +164,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .flt #fclr,.flt #jclr{border-radius:999px;padding:9px 10px;font-size:15px;color:#e0766b;background:transparent}
 .rchips{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}.rchips i{font-style:normal;font-size:14px;padding:3px 10px;border-radius:999px;background:rgba(183,152,199,.16);color:#e3d2ec;border:1px solid rgba(183,152,199,.35);line-height:1.4}
 .note .bc{align-items:flex-start}.note .bc b{line-height:1.5}
+.ccard .ib-dup{color:var(--green)}.rcard .ib{min-height:44px}
 </style></head><body>
 <main id="p0">
  <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div></div>
@@ -260,7 +261,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
  </div>
 
  <div id="s-recipe" hidden>
-  <section><h2 id="rt"></h2>
+  <section class="fold" id="rsec"><button type="button" class="fh" id="rth"><h2 id="rt"></h2><span class="fi" aria-hidden="true"></span></button><div id="rbody">
   <input id="rn" data-p="recipe_name">
   <select id="rcof"></select><select id="rbr"></select><select id="rgr"></select>
   <div class="row"><label class="lb"><span data-i="dose"></span><input id="rd" type="number" inputmode="decimal" min="0" step="any"></label><label class="lb"><span data-i="water"></span><input id="re" type="number" inputmode="decimal" min="0" step="any"></label></div>
@@ -275,7 +276,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
   <div id="pbox"></div>
   <h3 data-i="duck_h"></h3><input type="hidden" id="rdk"><div class="dk" id="rdkb"></div>
   <textarea id="rcm" rows="3" data-p="comment"></textarea>
-  <div class="row"><button class="main" id="ar"></button><button id="an" hidden data-i="cancel"></button></div><p id="rmsg" class="muted"></p></section>
+  <div class="row"><button class="main" id="ar"></button><button id="an" data-i="cancel"></button></div></div><p id="rmsg" class="muted"></p></section>
   <section><h2 data-i="my_recipes"></h2><ul class="rec" id="rl"></ul><p id="rvide" class="muted" data-i="no_recipes"></p></section>
  </div>
 </main>
@@ -303,10 +304,10 @@ coffee_new:'Add coffee',coffee_edit:'Edit coffee',coffee_name:'Name of coffee',r
 avail:'Available',unavail:'Not available',add_coffee:'Save coffee',cnotes:'Tasting notes',cnotes_p:'e.g. jasmine, peach, honey',comment_p:'Brew tips, where you bought it… (not shown on the card)',update:'Update',cancel:'Cancel',my_coffees:'My coffees',no_coffee:'No coffee yet.',
 gear_new:'Add gear',gear_type:'Type',gear_brand:'Brand (e.g. Comandante)',gear_edit:'Edit gear',gear_name:'Name (e.g. C40 MK4)',add_gear:'Save gear',my_gear:'My setup',no_gear:'No gear yet.',
 grinder:'Grinder',brewer:'Brewer',filter:'Filter',scale:'Scale',kettle:'Kettle',water_t:'Water',other:'Other',
-recipe_new:'New recipe',recipe_edit:'Edit recipe',recipe_name:'Recipe name',pick_coffee:'Select coffee',pick_brewer:'Select brewer',pick_grinder:'Select grinder',
+recipe_new:'Add recipe',recipe_edit:'Edit recipe',recipe_name:'Recipe name',pick_coffee:'Select coffee',pick_brewer:'Select brewer',pick_grinder:'Select grinder',
 dose:'Coffee dose (g)',water:'Water dose (g)',ratio:'Ratio 1 : x',temp:'Water temp (°C)',grind_size:'Grind size',
 pours_h:'Pours',bloom:'Bloom',pours_n:'Number of pours',pour_n:'Pour {0}',water_g:'Water (g)',water_tot:'Total water (g)',pour_add:'+{0} g this pour',flow_gs:'Flow (g/s)',start_s:'Start (s)',
-add_recipe:'Add recipe',my_recipes:'My recipes',no_recipes:'No recipe yet.',
+add_recipe:'Save recipe',my_recipes:'My recipes',no_recipes:'No recipe yet.',
 edit:'Edit',del:'Delete',confirm:'Confirm?',need_coffee:'Select a coffee first (add one in the Coffee tab).',need_name:'Give it a name.',saved:'Saved.',
 water_prog:'Water: {0} / {1} g',save_fail:'Could not save in this browser',
 nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connecting:'Connecting…',reconnecting:'Reconnecting…',connected:'Connected to {0}',disconnected:'Scale disconnected (step: {0})',fail:'Failed at step “{0}”: {1}',
@@ -334,7 +335,7 @@ const GT=['grinder','brewer','filter','scale','kettle','water_t'],GF={grinder:'g
 function opts(el,items,vide){const v=el.value;el.replaceChildren(...(items.length?items.map((x,i)=>new Option(x,i)):[new Option(vide,'')]));if(items[v])el.value=v}
 function fill(el,items,first){const v=el.value;el.replaceChildren(new Option(first,''),...items.map(x=>new Option(x,x)));if(items.includes(v))el.value=v}
 function li(texte,...btns){const l=document.createElement('li'),s=document.createElement('span');s.append(...(Array.isArray(texte)?texte:[texte]));l.append(s);if(btns.length){const r=document.createElement('div');r.className='row';r.append(...btns);l.append(r)}return l}
-const ICON={edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'};
+const ICON={dup:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'};
 function ibtn(k,label,fn){const b=document.createElement('button');b.className='ib ib-'+k;b.innerHTML=ICON[k];b.setAttribute('aria-label',label);b.title=label;b.onclick=fn;return b}
 function btn(txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=fn;return b}
 function suppr(arr,i,b,after){
@@ -412,14 +413,16 @@ $('bon').onchange=()=>{rb.on=$('bon').checked;drawPours()};
 $('pm').onclick=()=>{if(rp.length>1){rp.pop();drawPours()}};
 $('pp').onclick=()=>{if(rp.length<10){rp.push(E());drawPours()}};
 const RF=['rn','rcof','rbr','rgr','rd','re','rr','rtp','rgs','rxm','rxs','rdk','rcm'];
-function clearR(){edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];$('rmsg').textContent='';render()}
+let rOpen=false;
+function clearR(){edR=null;rOpen=false;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];$('rmsg').textContent='';render()}
 $('an').onclick=clearR;
+$('rth').onclick=()=>{if(rOpen||edR!==null)clearR();else{rOpen=true;$('rmsg').textContent='';render();setTimeout(()=>$('rn').focus(),50)}};
 $('ar').onclick=()=>{
  if(!$('rn').value.trim()){$('rmsg').textContent=t('need_name');return}
  if(!$('rcof').value){$('rmsg').textContent=t('need_coffee');return}
  const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,xt:xtJoin(),dk:$('rdk').value||'classic',cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
  if(edR===null)db.r.push(r);else db.r[edR]=r;
- edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];save();$('rmsg').textContent=t('saved');
+ edR=null;rOpen=false;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];save();$('rmsg').textContent=t('saved');setTimeout(()=>{if($('rmsg').textContent===t('saved'))$('rmsg').textContent=''},2500);
 };
 function pl(label,o,tot){
  const p=[o.w&&(tot?'to ':'')+o.w+' g',o.s!==''&&o.s!=null?'at '+o.s+' s':'',o.f&&o.f+' g/s'].filter(Boolean);
@@ -499,7 +502,7 @@ function render(){
  $('ct').textContent=t(edC===null?'coffee_new':'coffee_edit');$('ca').textContent=t(edC===null?'add_coffee':'update');{const o=cOpen||edC!==null;$('cbody').hidden=!o;$('csec').classList.toggle('open',o)}
  $('cavl').textContent=t($('cav').checked?'avail':'unavail');
  $('gt').textContent=t(edG===null?'gear_new':'gear_edit');$('ga').textContent=t(edG===null?'add_gear':'update');{const o=gOpen||edG!==null;$('gbody').hidden=!o;$('gsec').classList.toggle('open',o)}
- $('rt').textContent=t(edR===null?'recipe_new':'recipe_edit');$('ar').textContent=t(edR===null?'add_recipe':'update');$('an').hidden=edR===null;
+ $('rt').textContent=t(edR===null?'recipe_new':'recipe_edit');$('ar').textContent=t(edR===null?'add_recipe':'update');{const o=rOpen||edR!==null;$('rbody').hidden=!o;$('rsec').classList.toggle('open',o)}
  const ty=$('gty').value||'grinder';$('gty').replaceChildren(...GT.map(k=>new Option(t(k),k)));$('gty').value=ty;
  const names=k=>db.g.filter(x=>x.t===k).map(glab);
  fill($('rcof'),db.c.map(c=>c.n),t('pick_coffee'));
@@ -554,8 +557,17 @@ function render(){
   return[h,ul]}));
  $('gvide').hidden=db.g.length>0;
 
- $('rl').replaceChildren(...db.r.map((x,i)=>li(`${x.n} (${x.c})\n${[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')}`,
-  btn(t('edit'),()=>{clearR();edR=i;loadRecipe(x);edR=i;render();scrollTo(0,0)}),btn(t('dup'),()=>{clearR();loadRecipe(x);$('rn').value=x.n;$('rcof').value='';render();$('rmsg').textContent=t('dup_msg');scrollTo(0,0)}),btn(t('del'),e=>suppr(db.r,i,e.target,clearR)))));
+ $('rl').replaceChildren(...db.r.map((x,i)=>{
+  const c=db.c.find(z=>z.n===x.c);
+  const L=document.createElement('li');L.className='ccard rcard'+(c&&c.av!==false?'':' off');const body=document.createElement('div');body.className='cc-b';
+  const hd=document.createElement('div');hd.className='cc-h';const nm=document.createElement('b');nm.textContent=x.n;hd.append(nm);body.append(hd);
+  [[c&&c.ro,x.c].filter(Boolean).join(' · '),[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')+(x.xt?' · '+x.xt:''),[x.br,x.gr].filter(Boolean).join(' · ')].filter(Boolean).forEach(v=>{const d=document.createElement('div');d.className='cc-i';d.textContent=v;body.append(d)});
+  const act=document.createElement('div');act.className='cc-a';
+  const ed=ibtn('edit',t('edit'),()=>{clearR();edR=i;loadRecipe(x);edR=i;render();scrollTo(0,0)});
+  const du=ibtn('dup',t('dup'),()=>{clearR();loadRecipe(x);$('rn').value=x.n;$('rcof').value='';rOpen=true;render();$('rmsg').textContent=t('dup_msg');scrollTo(0,0)});
+  const dl=ibtn('del',t('del'),()=>{if(dl.dataset.c!=='1'){dl.dataset.c='1';dl.classList.add('sure');dl.innerHTML='';dl.textContent=t('confirm');setTimeout(()=>{if(dl.isConnected){dl.dataset.c='';dl.classList.remove('sure');dl.innerHTML=ICON.del}},3000);return}
+   db.r.splice(i,1);clearR();save()});
+  act.append(ed,du,dl);L.append(body,act);return L}));
  $('rvide').hidden=db.r.length>0;
 }
 function applyText(){
