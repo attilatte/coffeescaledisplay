@@ -121,7 +121,8 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
   <div class="row"><label class="lb"><span data-i="dose"></span><input id="rd" type="number" inputmode="decimal" min="0" step="any"></label><label class="lb"><span data-i="water"></span><input id="re" type="number" inputmode="decimal" min="0" step="any"></label></div>
   <div class="row"><label class="lb"><span data-i="ratio"></span><input id="rr" type="number" inputmode="decimal" min="0" step="any"></label><label class="lb"><span data-i="temp"></span><input id="rtp" type="number" inputmode="decimal" min="0" step="any"></label></div>
   <input id="rgs" data-p="grind_size">
-  <label class="lb"><span data-i="ideal"></span><input id="rxt" inputmode="numeric" placeholder="3:00"></label>
+  <div class="lb" data-i="ideal"></div>
+  <div class="row"><label class="lb"><span data-i="min"></span><input id="rxm" type="number" inputmode="numeric" min="0" step="1" placeholder="3"></label><label class="lb"><span data-i="sec"></span><input id="rxs" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0"></label></div>
   <h3 data-i="pours_h"></h3>
   <label class="sw neutral"><input type="checkbox" id="bon"><span class="trk"></span><span data-i="bloom"></span></label>
   <div id="bbox" hidden></div>
@@ -157,7 +158,7 @@ back_coffees:'‹ Coffees',back_recipes:'‹ Recipes',recipes_for:'Recipes for {
 start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
 as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
 as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
-as_slow:'Too Fast',as_fast:'Too Slow',as_good:'Good flow',as_over:'Over target',as_hit:'Target reached',as_time:'Time',as_skip:'Next step ›',as_get:'Get ready',as_target:'Target {0} g',as_pour_to:'Pour to {0} g',as_stepof:'Step {0} of {1}',as_wait:'Next: {0} in {1}',as_drain:'Drawdown',as_end:'Brew time reached',as_tapfin:'Tap Finish when you are done',ideal:'Ideal brew time (m:ss)',p_ideal:'Brew time',as_done:'Done. Enjoy your coffee!'};
+as_slow:'Too Fast',as_fast:'Too Slow',as_good:'Good flow',as_over:'Over target',as_hit:'Target reached',as_time:'Time',as_skip:'Next step ›',as_get:'Get ready',as_target:'Target {0} g',as_pour_to:'Pour to {0} g',as_stepof:'Step {0} of {1}',as_wait:'Next: {0} in {1}',as_drain:'Drawdown',as_end:'Brew time reached',as_tapfin:'Tap Finish when you are done',ideal:'Ideal brew time',min:'Minutes',sec:'Seconds',as_stop:'STOP',as_stopin:'Stop in {0} s',p_ideal:'Brew time',as_done:'Done. Enjoy your coffee!'};
 const t=(k,...a)=>{let s=T[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
 
 const E=()=>({w:'',f:'',s:''});
@@ -242,13 +243,13 @@ function drawHints(){[...$('pbox').children].forEach(d=>d.upd&&d.upd())}
 $('bon').onchange=()=>{rb.on=$('bon').checked;drawPours()};
 $('pm').onclick=()=>{if(rp.length>1){rp.pop();drawPours()}};
 $('pp').onclick=()=>{if(rp.length<10){rp.push(E());drawPours()}};
-const RF=['rn','rcof','rbr','rgr','rd','re','rr','rtp','rgs','rxt','rcm'];
+const RF=['rn','rcof','rbr','rgr','rd','re','rr','rtp','rgs','rxm','rxs','rcm'];
 function clearR(){edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];$('rmsg').textContent='';render()}
 $('an').onclick=clearR;
 $('ar').onclick=()=>{
  if(!$('rn').value.trim()){$('rmsg').textContent=t('need_name');return}
  if(!$('rcof').value){$('rmsg').textContent=t('need_coffee');return}
- const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,xt:$('rxt').value.trim(),cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
+ const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,xt:xtJoin(),cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
  if(edR===null)db.r.push(r);else db.r[edR]=r;
  edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];save();$('rmsg').textContent=t('saved');
 };
@@ -263,9 +264,11 @@ function detail(r){
  const ps=(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o,true));
  return [r.c,[r.br,r.gr].filter(Boolean).join(' · '),l1,r.gs&&t('grind_size')+': '+r.gs,r.xt&&t('p_ideal')+': '+r.xt,bl,...ps,r.cm].filter(Boolean).join('\n');
 }
+// Ideal brew time is stored as "m:ss"; the editor has separate minute and second boxes
+function xtJoin(){const m=Math.max(0,Math.floor(num($('rxm').value)||0)),x=Math.max(0,Math.floor(num($('rxs').value)||0)),tot=m*60+x;return tot?mmss(tot):''}
 function loadRecipe(x){
  edR=null;
- $('rn').value=x.n;$('rd').value=x.d||'';$('re').value=x.e||'';$('rtp').value=x.tp||'';$('rgs').value=x.gs||'';$('rxt').value=x.xt||'';$('rcm').value=x.cm||'';
+ $('rn').value=x.n;$('rd').value=x.d||'';$('re').value=x.e||'';$('rtp').value=x.tp||'';$('rgs').value=x.gs||'';{const v=tsec(x.xt);$('rxm').value=v?Math.floor(v/60):'';$('rxs').value=v?v%60:''}$('rcm').value=x.cm||'';
  $('rcof').value=x.c;$('rbr').value=x.br||'';$('rgr').value=x.gr||'';
  rb={on:false,...E(),...x.bl};rp=x.p&&x.p.length?x.p.map(o=>({...E(),...o})):[E()];
  fromWater();
@@ -443,6 +446,7 @@ function beep(n,f=880,d=.15,gap=250){
  const b=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}if(++k<n)setTimeout(b,gap)};
  b();
 }
+const LEAD=1;
 const timed=o=>o&&o.s!==''&&o.s!=null;
 function startBrew(){
  const r=db.r[bri];if(!r)return;
@@ -469,11 +473,15 @@ function assistTick(){
  // state changes
  if(A.ph==='count'&&now>=A.cd){
   if(!A.t0){A.t0=now;timerStart()}
-  A.idx++;A.ph='pour';A.hit=false;beep(1,1320,.4);
+  A.idx++;A.ph='pour';A.hit=false;A.stop=false;beep(1,1320,.4);
  }
  if(A.ph==='pour'){
   const tgt=cum[A.idx],nx=st[A.idx+1];
-  if(tgt>0&&!A.hit&&poids>=tgt-0.5){A.hit=true;beep(2,880,.15,200)}
+  if(tgt>0&&!A.hit){
+   // Water still in the air plus reaction time: tell you to stop LEAD seconds before the target
+   if(!A.stop&&flowNow>0.3&&poids+flowNow*LEAD>=tgt){A.stop=true;beep(2,1100,.15,180)}
+   if(poids>=tgt-0.5||(A.stop&&flowNow<0.3&&poids>=tgt-5)){A.hit=true;if(!A.stop)beep(2,880,.15,200)}
+  }
   if(nx&&timed(nx)){if(el>=num(nx.s)-3)nextStep(now)}
   else if(A.hit)nextStep(now);
  }
@@ -490,8 +498,10 @@ function assistTick(){
   else{big=String(n);tg=tgt>0?t('as_pour_to',+tgt.toFixed(1)):'';sub=t('as_stepof',ci+1,st.length)}
  }else if(A.ph==='pour'){
   const nx=st[ci+1];title=cs.n;sub=nx&&timed(nx)?t('as_wait',nx.n,mmss(num(nx.s)-el)):t('as_stepof',ci+1,st.length);big=poids.toFixed(1)+' g';tg=tgt>0?t('as_target',+tgt.toFixed(1)):'';
+  if(tgt>0&&!A.hit&&!A.stop&&flowNow>0.3){const eta=(tgt-poids)/flowNow-LEAD;if(eta<=5)tg+=' · '+t('as_stopin',Math.max(0,eta).toFixed(1))}
   const ft=num(cs.f);
   if(A.hit){hint=t('as_hit');hc='ok'}
+  else if(A.stop){hint=t('as_stop');hc='fast'}
   else if(tgt>0&&poids>tgt+2){hint=t('as_over');hc='fast'}
   else if(ft>0&&flowNow>0.3){const q=flowNow/ft;hint=t(q>1.2?'as_slow':q<0.8?'as_fast':'as_good');hc=q>1.2?'fast':q<0.8?'slow':'ok'}
  }else{
