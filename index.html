@@ -175,7 +175,7 @@ pours_h:'Pours',bloom:'Bloom',pours_n:'Number of pours',pour_n:'Pour {0}',water_
 add_recipe:'Add recipe',my_recipes:'My recipes',no_recipes:'No recipe yet.',
 edit:'Edit',del:'Delete',confirm:'Confirm?',need_coffee:'Select a coffee first (add one in the Coffee tab).',need_name:'Give it a name.',saved:'Saved.',
 water_prog:'Water: {0} / {1} g',save_fail:'Could not save in this browser',
-nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connecting:'Connecting…',connected:'Connected to {0}',disconnected:'Scale disconnected (step: {0})',fail:'Failed at step “{0}”: {1}',
+nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connecting:'Connecting…',reconnecting:'Reconnecting…',connected:'Connected to {0}',disconnected:'Scale disconnected (step: {0})',fail:'Failed at step “{0}”: {1}',
 step_choose:'choosing the device',step_all:'choosing the device (full list)',step_connect:'connecting to {0}',step_services:'reading services',step_notif:'enabling notifications',step_ident:'identifying',
 no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale',
 avail_coffees:'Available coffees',no_avail:'No coffee available. Add one, or switch it to available, in Editing → Coffee.',
@@ -352,8 +352,10 @@ const heure=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
 function send(type,data){
  if(!ch)return;
  let a=0,b=0;data.forEach((v,i)=>i%2?b+=v:a+=v);
- const msg=new Uint8Array([0xef,0xdd,type,...data,a&255,b&255]);
- file=file.then(()=>ch.properties.writeWithoutResponse?ch.writeValueWithoutResponse(msg):ch.writeValue(msg)).catch(()=>{});
+ const msg=new Uint8Array([0xef,0xdd,type,...data,a&255,b&255]),c=ch;
+ // a write that never answers must not block every later command (heartbeat included)
+ const w=()=>Promise.race([c.properties.writeWithoutResponse?c.writeValueWithoutResponse(msg):c.writeValue(msg),new Promise(r=>setTimeout(r,1500))]);
+ file=file.then(w).catch(()=>{});
 }
 // Flow rate: least-squares slope of the weight over the last 1.5 s
 function slope(a){
@@ -362,71 +364,106 @@ function slope(a){
  let c=0,v=0;a.forEach(p=>{c+=(p[0]-mt)*(p[1]-mw);v+=(p[0]-mt)**2});
  return v>0?Math.min(20,Math.max(0,c/v*1000)):0;
 }
+function showW(v){
+ poids=v;lastW=Date.now();$('w').textContent=v.toFixed(1)+' g';
+ const now=lastW;fl.push([now,v]);while(fl.length&&now-fl[0][0]>1500)fl.shift();
+ flowNow=slope(fl);$('f').textContent=flowNow.toFixed(1)+' g/s';
+}
+const wt=(m,i)=>{let v=(m[i]|m[i+1]<<8|m[i+2]<<16)/10**m[i+4];if(m[i+5]&2)v=-v;return v};
 function recu(e){
  const oct=new Uint8Array(e.target.value.buffer);
  jr.unshift(e.target.uuid.slice(4,8)+': '+[...oct].map(x=>x.toString(16).padStart(2,'0')).join(' '));
  jr=jr.slice(0,5);$('raw').textContent=t('received')+'\n'+jr.join('\n');
- buf.push(...oct);
+ buf.push(...oct);if(buf.length>512)buf=[];
  while(buf.length>3){
   if(buf[0]!==0xef||buf[1]!==0xdd){buf.shift();continue}
-  const len=buf[3]+5;if(buf.length<len)return;
+  const len=buf[3]+5;
+  // a bad length would stall the stream: skip this header and look for the next one
+  if(len<5||len>64){buf.shift();continue}
+  if(buf.length<len)return;
   const m=buf.splice(0,len);
   const ty=m[2]===12?'12/'+m[4]:String(m[2]);
   if(!seen.has(ty)){seen.add(ty);$('seen').textContent=t('types')+' '+[...seen].join('  ')}
-  if(m[2]===12&&m[4]===5){
-   let v=(m[5]|m[6]<<8|m[7]<<16)/10**m[9];if(m[10]&2)v=-v;
-   poids=v;$('w').textContent=v.toFixed(1)+' g';
-   const now=Date.now();fl.push([now,v]);while(fl.length&&now-fl[0][0]>1500)fl.shift();
-   flowNow=slope(fl);$('f').textContent=flowNow.toFixed(1)+' g/s';
-  }
+  if(m[2]!==12)continue;
+  // weight can arrive as a weight event (5), inside a heartbeat reply (11) or a button event (8)
+  if(m[4]===5&&len>=11)showW(wt(m,5));
+  else if(m[4]===11&&m[7]===5&&len>=14)showW(wt(m,8));
+  else if(m[4]===8&&m[5]===0&&m[7]===5&&len>=14)showW(wt(m,8));
  }
 }
+// Connection: keep one device, reconnect by itself, and re-ask for weights if they stop
+let dev=null,lire=null,lastW=0,wake=0,retry=0,manual=false;
+async function setup(){
+ setStat(()=>t('connecting'));buf=[];ch=null;
+ etape=['step_connect',dev.name||t('the_scale')];
+ const gatt=await dev.gatt.connect();
+ etape=['step_services'];
+ let rd,wr,liste='';
+ for(const sv of await gatt.getPrimaryServices())for(const c of await sv.getCharacteristics()){
+  const p=Object.keys(c.properties).filter(k=>c.properties[k]).join(',');
+  liste+=sv.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+' : '+p+'\n';
+  if(c.uuid.startsWith('00002a80'))rd=wr=c;
+  else if(c.uuid.startsWith('49535343-1e4d'))rd=c;
+  else if(c.uuid.startsWith('49535343-8841'))wr=c;
+  else if(!rd&&c.properties.notify&&!c.uuid.startsWith('00002a')){rd=c;if(c.properties.write||c.properties.writeWithoutResponse)wr=c}
+  else if(!wr&&(c.properties.write||c.properties.writeWithoutResponse)&&!c.uuid.startsWith('00002a'))wr=c;
+ }
+ $('dbg').textContent=liste;
+ if(!rd||!wr)throw new Error(t('not_rec'));
+ etape=['step_notif'];
+ // listen to the scale's data channel only, and only once (two listeners mix bytes and break the weight)
+ if(lire)lire.removeEventListener('characteristicvaluechanged',recu);
+ rd.removeEventListener('characteristicvaluechanged',recu);
+ await rd.startNotifications();rd.addEventListener('characteristicvaluechanged',recu);lire=rd;
+ ch=wr;file=Promise.resolve();
+ etape=['step_ident'];
+ await hello();
+ clearInterval(hb);hb=setInterval(()=>send(0,[2,0]),2500);
+ retry=0;lastW=Date.now();
+ setStat(()=>t('connected',dev.name||t('the_scale')));
+}
+async function hello(){
+ const neuf=lire&&lire.uuid.startsWith('49535343');
+ send(11,neuf?[0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x30,0x31,0x32,0x33,0x34]:Array(15).fill(0x2d));
+ await new Promise(r=>setTimeout(r,400));
+ send(12,[9,0,1,1,2,2,5,3,4]);wake=Date.now();
+}
+function failed(e){let d=e&&[e.name,e.message].filter(Boolean).join(' : ');if(!d){try{d=JSON.stringify(e)}catch(x){}}
+ const et=etape,dd=d&&d!=='{}'?d:String(e);setStat(()=>t('fail',t(...et),dd))}
+async function reconnect(){
+ if(!dev||manual)return;
+ clearInterval(hb);ch=null;
+ if(retry>=5){setStat(()=>t('disconnected',t('step_connect',dev.name||t('the_scale'))));return}
+ retry++;setStat(()=>t('reconnecting'));
+ try{await setup()}catch(e){setTimeout(reconnect,1500*retry)}
+}
+function lost(){reconnect()}
 async function connecter(){
  if(!navigator.bluetooth){setStat(()=>t('nobt'));return}
  try{
   etape=['step_choose'];
   const b=n=>'0000'+n+'-0000-1000-8000-00805f9b34fb';
   const services=[b('1820'),b('ffe0'),b('fff0'),b('ffe5'),b('ff00'),'49535343-fe7d-4ae5-8fa9-9fafd205e455','6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
-  let dev;
+  let d;
   try{
-   dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'ACAIA'},{namePrefix:'PROCH'},{namePrefix:'PEARL'},{namePrefix:'LUNAR'}],optionalServices:services});
+   d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'ACAIA'},{namePrefix:'PROCH'},{namePrefix:'PEARL'},{namePrefix:'LUNAR'}],optionalServices:services});
   }catch(e1){
    if(e1&&e1.name==='NotFoundError')throw new Error(t('no_scale'));
    etape=['step_all'];
-   dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
+   d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
   }
-  setStat(()=>t('connecting'));buf=[];
-  etape=['step_connect',dev.name||t('the_scale')];
-  const gatt=await dev.gatt.connect();
-  etape=['step_services'];
-  let lire,ecrire,liste='';const tous=[];
-  for(const sv of await gatt.getPrimaryServices())for(const c of await sv.getCharacteristics()){
-   if(c.properties.notify)tous.push(c);
-   const p=Object.keys(c.properties).filter(k=>c.properties[k]).join(',');
-   liste+=sv.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+' : '+p+'\n';
-   if(c.uuid.startsWith('00002a80'))lire=ecrire=c;
-   else if(c.uuid.startsWith('49535343-1e4d'))lire=c;
-   else if(c.uuid.startsWith('49535343-8841'))ecrire=c;
-   else if(!lire&&c.properties.notify&&!c.uuid.startsWith('00002a')){lire=c;if(c.properties.write||c.properties.writeWithoutResponse)ecrire=c}
-   else if(!ecrire&&(c.properties.write||c.properties.writeWithoutResponse)&&!c.uuid.startsWith('00002a'))ecrire=c;
-  }
-  $('dbg').textContent=liste;
-  if(!lire||!ecrire)throw new Error(t('not_rec'));
-  etape=['step_notif'];
-  for(const c of tous){try{await c.startNotifications();c.addEventListener('characteristicvaluechanged',recu)}catch(x){}}
-  ch=ecrire;
-  etape=['step_ident'];
-  const neuf=lire.uuid.startsWith('49535343');
-  send(11,neuf?[0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x30,0x31,0x32,0x33,0x34]:Array(15).fill(0x2d));
-  await new Promise(r=>setTimeout(r,400));
-  send(12,[9,0,1,1,2,2,5,3,4]);
-  clearInterval(hb);hb=setInterval(()=>send(0,[2,0]),2500);
-  const et=etape;
-  dev.addEventListener('gattserverdisconnected',()=>{clearInterval(hb);ch=null;setStat(()=>t('disconnected',t(...et)))},{once:true});
-  setStat(()=>t('connected',dev.name||t('the_scale')));
- }catch(e){let d=e&&[e.name,e.message].filter(Boolean).join(' : ');if(!d){try{d=JSON.stringify(e)}catch(x){}}
-  const et=etape,dd=d&&d!=='{}'?d:String(e);setStat(()=>t('fail',t(...et),dd))}
+  if(dev&&dev!==d){manual=true;dev.removeEventListener('gattserverdisconnected',lost);try{dev.gatt.disconnect()}catch(x){}}
+  dev=d;manual=false;retry=0;
+  dev.removeEventListener('gattserverdisconnected',lost);dev.addEventListener('gattserverdisconnected',lost);
+  await setup();
+ }catch(e){failed(e)}
 }
+// Watchdog: no weight for 3 s while connected -> ask again; link dropped -> reconnect
+setInterval(()=>{
+ if(!dev||manual)return;
+ if(!dev.gatt.connected){if(ch)reconnect();return}
+ if(ch&&Date.now()-lastW>3000&&Date.now()-wake>3000)hello();
+},1000);
 $('co').onclick=connecter;
 $('ta').onclick=()=>{fl=[];send(4,[0])};
 function timerStart(){if(tick)return;send(13,[0,0]);$('go').textContent=t('stop');tick=setInterval(()=>{sec++;$('t').textContent=heure()},1000)}
@@ -476,7 +513,7 @@ function beep(n,f=880,d=.15,gap=250){
  b();
 }
 const lead=()=>db.set&&db.set.lead!=null?db.set.lead:0.5;
-const ATTRS=['body','acidity','aroma','sweetness','bitterness']; // add a key here (and a label in T) to rate more attributes
+const ATTRS=['body','acidity','aroma','sweetness']; // add a key here (and a label in T) to rate more attributes
 const timed=o=>o&&o.s!==''&&o.s!=null;
 function startBrew(){
  const r=db.r[bri];if(!r)return;
