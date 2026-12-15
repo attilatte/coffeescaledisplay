@@ -165,6 +165,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .rchips{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}.rchips i{font-style:normal;font-size:14px;padding:3px 10px;border-radius:999px;background:rgba(183,152,199,.16);color:#e3d2ec;border:1px solid rgba(183,152,199,.35);line-height:1.4}
 .note .bc{align-items:flex-start}.note .bc b{line-height:1.5}
 .ccard .ib-dup{color:var(--green)}.rcard .ib{min-height:44px}
+.ystat{margin:8px 0 0;font-size:15px;opacity:.75}.ystat.on{color:var(--green);opacity:1}.ystat.bad{color:#e0766b;opacity:1}#ybody{margin-top:10px}#ybody .lb input{display:block;width:100%;margin-top:4px}#ybody .row{margin-top:10px}
 </style></head><body>
 <main id="p0">
  <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div></div>
@@ -258,6 +259,17 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
   <label class="lb"><span data-i="gear_type"></span><select id="gty"></select></label><input id="gb" data-p="gear_brand"><input id="gn" data-p="gear_name">
   <div class="row"><button class="main" id="ga"></button><button id="gx" data-i="cancel"></button></div></div><p id="gm" class="muted"></p></section>
   <section><h2 data-i="my_gear"></h2><div id="gl"></div><p id="gvide" class="muted" data-i="no_gear"></p></section>
+  <section class="fold" id="ysec"><button type="button" class="fh" id="yth"><h2 data-i="sync_h"></h2><span class="fi" aria-hidden="true"></span></button>
+   <p class="ystat" id="ystat"></p>
+   <div id="ybody" hidden>
+    <p class="muted" data-i="sync_help"></p>
+    <label class="lb"><span data-i="sync_url"></span><input id="yu" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="lb"><span data-i="sync_key"></span><input id="yk" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="lb"><span data-i="sync_code"></span><div class="row"><input id="yc" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="ynew" data-i="sync_new" style="flex:0 0 auto"></button></div></label>
+    <div class="row"><button class="main" id="ygo" data-i="sync_connect"></button><button id="yoff" data-i="sync_off"></button></div>
+    <div class="row"><button id="ynow" data-i="sync_now"></button><button id="yinv" data-i="sync_invite"></button></div>
+    <p class="muted" id="ymsg"></p>
+   </div></section>
  </div>
 
  <div id="s-recipe" hidden>
@@ -314,7 +326,7 @@ nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connec
 step_choose:'choosing the device',step_all:'choosing the device (full list)',step_connect:'connecting to {0}',step_services:'reading services',step_notif:'enabling notifications',step_ident:'identifying',
 no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale',
 avail_coffees:'My coffees',no_avail:'No coffee available. Add one, or switch it to available, in Editing → Coffee.',
-back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',back_myrec:'‹ My recipes',f_clear:'Clear',j_anytime:'Any date',j_today:'Today',j_7:'Last 7 days',j_30:'Last 30 days',j_365:'Last year',j_recipe:'All recipes',j_grade:'Any rating',j_unrated:'Not rated',j_none:'No brew matches these filters.',f_none:'No recipe matches these filters.',f_coffee:'All coffees',f_process:'All processes',f_gear:'All gear',f_notes:'All notes',n_cof:'{0} coffees available',n_cof1:'1 coffee available',back_coffee_pick:'‹ Pick a coffee',my_recipes:'My recipes',no_recipes_all:'No recipe for an available coffee yet. Create one in Editing → Recipe, or switch a coffee to available.',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
+back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',back_myrec:'‹ My recipes',sync_h:'Shared sync',sync_help:'Share coffees, gear, recipes and brews between phones. Fill in your Supabase project details once, then send the invite link to the other phone.',sync_url:'Project URL',sync_key:'Publishable (anon) key',sync_code:'Kitchen code',sync_new:'New code',sync_connect:'Connect',sync_off:'Disconnect',sync_now:'Sync now',sync_invite:'Copy invite link',sync_off_s:'Not set up: recipes stay on this phone only.',sync_ok:'Synced at {0}',sync_err:'Sync problem: {0}',sync_busy:'Syncing…',sync_need:'Fill in the URL, key and kitchen code.',sync_short:'Use a kitchen code of at least 16 characters (tap New code).',sync_copied:'Invite link copied. Send it only to your girlfriend: anyone with it can read and change your recipes.',sync_join:'Join this shared kitchen? Your coffees, recipes and brews will be merged with it.',sync_joined:'Joined the shared kitchen.',f_clear:'Clear',j_anytime:'Any date',j_today:'Today',j_7:'Last 7 days',j_30:'Last 30 days',j_365:'Last year',j_recipe:'All recipes',j_grade:'Any rating',j_unrated:'Not rated',j_none:'No brew matches these filters.',f_none:'No recipe matches these filters.',f_coffee:'All coffees',f_process:'All processes',f_gear:'All gear',f_notes:'All notes',n_cof:'{0} coffees available',n_cof1:'1 coffee available',back_coffee_pick:'‹ Pick a coffee',my_recipes:'My recipes',no_recipes_all:'No recipe for an available coffee yet. Create one in Editing → Recipe, or switch a coffee to available.',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
 start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
 as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
 as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
@@ -330,7 +342,49 @@ try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){}
 // Migrate data from earlier versions
 db.c.forEach(c=>{if(c.o&&!c.cm)c.cm=c.o});
 db.r.forEach(r=>{if(r.gs===undefined)r.gs=r.m||'';if(r.cm===undefined)r.cm=r.s||'';r.bl=r.bl||{on:false,...E()};r.p=r.p||[]});
-const save=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){alert(t('save_fail'))}render()};
+const save=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){alert(t('save_fail'))}render();ysoon()};
+
+// ---- Shared sync (Supabase): each item has an id and an update time u; deletions are kept as tombstones in db.x ----
+const SK=['c','g','r','b'];
+let ycfg=null,ysnap={},ylast=0,yerr='',ybusy=false,ytm=null;
+try{const o=JSON.parse(localStorage.getItem('cafe_sync')||'{}');ycfg=o.cfg||null;ysnap=o.snap||{};ylast=o.last||0}catch(e){}
+const ykeep=()=>{try{localStorage.setItem('cafe_sync',JSON.stringify({cfg:ycfg,snap:ysnap,last:ylast}))}catch(e){}};
+const yid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const yjs=o=>{const{u,id,...r}=o;return JSON.stringify(r)};
+function ystamp(){const now=Date.now(),seen={};db.x=db.x||{};
+ SK.forEach(k=>(db[k]||[]).forEach(o=>{if(!o.id)o.id=yid();seen[o.id]=1;const j=yjs(o);if(ysnap[o.id]!==j){o.u=now;ysnap[o.id]=j}}));
+ Object.keys(ysnap).forEach(id=>{if(!seen[id]){db.x[id]=now;delete ysnap[id]}})}
+function ymerge(L,R){const out={...L},x={...(L.x||{})};
+ Object.entries(R.x||{}).forEach(([id,ts])=>{if(!(x[id]>=ts))x[id]=ts});
+ const old=Date.now()-60*864e5;Object.keys(x).forEach(id=>{if(x[id]<old)delete x[id]});
+ SK.forEach(k=>{const lm=new Map((L[k]||[]).map(o=>[o.id,o])),rm=new Map((R[k]||[]).map(o=>[o.id,o]));
+  const pick=id=>{const a=lm.get(id),b=rm.get(id),w=!a?b:!b?a:((b.u||0)>(a.u||0)?b:a);return x[id]>=(w.u||0)?null:w};
+  const res=[];(L[k]||[]).forEach(o=>{const w=pick(o.id);if(w)res.push(w)});
+  (R[k]||[]).forEach(o=>{if(!lm.has(o.id)){const w=pick(o.id);if(w)res.push(w)}});
+  if(k==='b')res.sort((p,q)=>String(q.d).localeCompare(String(p.d)));
+  out[k]=res});
+ out.x=x;return out}
+async function yrpc(fn,body){const h={'Content-Type':'application/json',apikey:ycfg.k};if(/^eyJ/.test(ycfg.k))h.Authorization='Bearer '+ycfg.k;
+ const r=await fetch(ycfg.u.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body)});
+ const tx=await r.text();if(!r.ok){let m=tx;try{m=JSON.parse(tx).message||tx}catch(e){}throw new Error(r.status+' '+m.slice(0,120))}return tx?JSON.parse(tx):null}
+async function ysync(){if(!ycfg||ybusy||A)return;ybusy=true;yshow();
+ try{ystamp();const remote=await yrpc('kitchen_get',{p_code:ycfg.c})||{};
+  const before=JSON.stringify(SK.map(k=>db[k]));const m=ymerge(db,remote);
+  SK.forEach(k=>db[k]=m[k]);db.x=m.x;
+  ysnap={};SK.forEach(k=>db[k].forEach(o=>ysnap[o.id]=yjs(o)));
+  try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){}
+  const pay={x:db.x};SK.forEach(k=>pay[k]=db[k]);
+  if(JSON.stringify(SK.map(k=>remote[k]||[]))!==JSON.stringify(SK.map(k=>db[k]))||JSON.stringify(remote.x||{})!==JSON.stringify(db.x))await yrpc('kitchen_put',{p_code:ycfg.c,p_data:pay});
+  ylast=Date.now();yerr='';ykeep();
+  if(JSON.stringify(SK.map(k=>db[k]))!==before&&view!=='assist')render();
+ }catch(e){yerr=e.message||String(e)}
+ ybusy=false;yshow()}
+function ysoon(){if(!ycfg)return;clearTimeout(ytm);ytm=setTimeout(ysync,1500)}
+function yshow(){const st=$('ystat');if(!st)return;
+ st.textContent=!ycfg?t('sync_off_s'):ybusy?t('sync_busy'):yerr?t('sync_err',yerr):ylast?t('sync_ok',new Date(ylast).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):'';
+ st.className='ystat'+(ycfg&&!yerr?' on':'')+(yerr?' bad':'');
+ $('yoff').hidden=$('ynow').hidden=$('yinv').hidden=!ycfg}
+function yinvite(){return location.origin+location.pathname+'#join='+btoa(unescape(encodeURIComponent(JSON.stringify(ycfg)))).replace(/=+$/,'')}
 const GT=['grinder','brewer','filter','scale','kettle','water_t'],GF={grinder:'gr',brewer:'br'};
 function opts(el,items,vide){const v=el.value;el.replaceChildren(...(items.length?items.map((x,i)=>new Option(x,i)):[new Option(vide,'')]));if(items[v])el.value=v}
 function fill(el,items,first){const v=el.value;el.replaceChildren(new Option(first,''),...items.map(x=>new Option(x,x)));if(items.includes(v))el.value=v}
@@ -921,7 +975,7 @@ function renderBrewDetail(){
  baristaSay(b);
  $('bsum').textContent=[new Date(b.d).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),b.c,[b.dose&&b.dose+' g coffee',b.w+' g water',mmss(b.s)+(b.xt?' (ideal '+mmss(b.xt)+')':'')].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
  chart(b);
- const keep=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){}};
+ const keep=()=>{try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){}ysoon()};
  $('bscore').replaceChildren(...Array.from({length:11},(_,v)=>{const x=btn(String(v),()=>{b.sc=b.sc===v?null:v;keep();renderBrewDetail()});if(b.sc===v)x.className='on';return x}));
  $('battr').replaceChildren(...ATTRS.map(k=>{
   const row=document.createElement('div');row.className='at';const lb=document.createElement('span');lb.textContent=t(k);
@@ -945,5 +999,22 @@ $('as-ok').onclick=()=>endBrew(true);
 $('as-no').onclick=()=>endBrew(false);
 
 applyText();route();
+
+// Shared sync: wiring
+let yOpen=false;
+$('yth').onclick=()=>{yOpen=!yOpen;$('ybody').hidden=!yOpen;$('ysec').classList.toggle('open',yOpen);if(yOpen&&ycfg){$('yu').value=ycfg.u;$('yk').value=ycfg.k;$('yc').value=ycfg.c}};
+$('ynew').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);$('yc').value=[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)};
+$('ygo').onclick=async()=>{const u=$('yu').value.trim(),k=$('yk').value.trim(),c=$('yc').value.trim();
+ if(!u||!k||!c){$('ymsg').textContent=t('sync_need');return}if(c.length<16){$('ymsg').textContent=t('sync_short');return}
+ ycfg={u,k,c};ykeep();$('ymsg').textContent='';await ysync()};
+$('yoff').onclick=()=>{ycfg=null;yerr='';ykeep();yshow()};
+$('ynow').onclick=()=>ysync();
+$('yinv').onclick=async()=>{const l=yinvite();try{await navigator.clipboard.writeText(l);$('ymsg').textContent=t('sync_copied')}catch(e){$('ymsg').textContent=l}};
+function yjoin(){const m=location.hash.match(/^#join=([\w+/-]+)/);if(m){try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+ if(c&&c.u&&c.k&&c.c&&confirm(t('sync_join'))){ycfg={u:c.u,k:c.k,c:c.c};ykeep();ysync().then(()=>alert(t('sync_joined')))}}catch(e){}history.replaceState(null,'',location.pathname);route();return true}}
+yjoin();addEventListener('hashchange',yjoin);
+yshow();if(ycfg)ysync();
+setInterval(()=>{if(ycfg&&document.visibilityState==='visible')ysync()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ysync()});
 document.querySelectorAll('.seg').forEach(e=>{if(e.textContent)setSeg(e,e.textContent)});
 </script></body></html>
