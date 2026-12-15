@@ -40,6 +40,18 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
 #v-recipe{padding-bottom:96px}
 .prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .as-t{font-size:22px;font-weight:700}.as-w{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}
+#v-assist{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:hidden}
+.wt{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(rgba(110,185,235,.55),rgba(40,120,190,.8));box-shadow:0 -6px 14px rgba(110,185,235,.45);transition:height .3s}
+.tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.5;transition:bottom .3s}
+.as-in{position:relative;height:100%;max-width:480px;margin:0 auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.as-top{text-align:center}.as-t{font-size:28px;font-weight:800}.as-s{opacity:.8;margin-top:4px;min-height:1.2em}
+.as-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.as-big{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.as-big.cd{font-size:160px;color:var(--accent)}
+.as-tg{font-size:22px;opacity:.85;margin-top:8px;min-height:1.2em}
+.as-st{margin-top:16px;font-size:30px;font-weight:800;padding:6px 20px;border-radius:999px;color:#fff}.as-st:empty{display:none}
+.as-st.fast{background:#c0392b}.as-st.slow{background:#d9822b}.as-st.ok{background:#2e9e55}
+.as-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.as-grid div{background:var(--card);opacity:.92;border-radius:12px;padding:10px;text-align:center}.as-grid small{display:block;opacity:.75}.as-grid b{font-size:30px;font-variant-numeric:tabular-nums}
+#as-sk{width:100%}
 .steps{padding-left:20px;margin:0}.steps li{margin-bottom:6px}.steps .past{opacity:.5;text-decoration:line-through}.steps .now{font-weight:700;color:var(--accent)}
 </style></head><body>
 <nav class="row"><button class="tab" id="n1" data-i="brewing"></button><button class="tab" id="n2" data-i="editing"></button></nav>
@@ -69,12 +81,14 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
  </div>
 
  <div id="v-assist" hidden>
-  <section><div class="as-t" id="as-t"></div><div class="muted" id="as-s"></div>
-   <div class="prog"><i id="as-b"></i></div>
-   <div class="row"><div><small class="muted" data-i="as_weight"></small><div class="as-w" id="as-w"></div></div><div><small class="muted" data-i="as_flow"></small><div class="as-w" id="as-f"></div></div></div>
-   <p id="as-h"></p></section>
-  <section><h2 data-i="plan_h"></h2><ol class="steps" id="as-l"></ol></section>
-  <div class="row"><button class="main" id="as-ok" data-i="finish"></button><button id="as-no" data-i="cancel"></button></div>
+  <div class="wt" id="as-water"></div><div class="tl" id="as-tl"></div>
+  <div class="as-in">
+   <div class="as-top"><div class="as-t" id="as-t"></div><div class="as-s" id="as-s"></div></div>
+   <div class="as-mid"><div class="as-big" id="as-big"></div><div class="as-tg" id="as-tg"></div><div class="as-st" id="as-h"></div></div>
+   <div class="as-grid"><div><small data-i="as_time"></small><b id="as-tm"></b></div><div><small data-i="as_flow"></small><b id="as-f"></b></div></div>
+   <button id="as-sk" data-i="as_skip"></button>
+   <div class="row"><button class="main" id="as-ok" data-i="finish"></button><button id="as-no" data-i="cancel"></button></div>
+  </div>
  </div>
 </main>
 
@@ -107,6 +121,7 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
   <div class="row"><label class="lb"><span data-i="dose"></span><input id="rd" type="number" inputmode="decimal" min="0" step="any"></label><label class="lb"><span data-i="water"></span><input id="re" type="number" inputmode="decimal" min="0" step="any"></label></div>
   <div class="row"><label class="lb"><span data-i="ratio"></span><input id="rr" type="number" inputmode="decimal" min="0" step="any"></label><label class="lb"><span data-i="temp"></span><input id="rtp" type="number" inputmode="decimal" min="0" step="any"></label></div>
   <input id="rgs" data-p="grind_size">
+  <label class="lb"><span data-i="ideal"></span><input id="rxt" inputmode="numeric" placeholder="3:00"></label>
   <h3 data-i="pours_h"></h3>
   <label class="sw neutral"><input type="checkbox" id="bon"><span class="trk"></span><span data-i="bloom"></span></label>
   <div id="bbox" hidden></div>
@@ -142,7 +157,7 @@ back_coffees:'‹ Coffees',back_recipes:'‹ Recipes',recipes_for:'Recipes for {
 start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
 as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
 as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
-as_slow:'Slow down',as_fast:'Pour faster',as_good:'Flow on target',as_over:'Over the target',as_done:'Done. Enjoy your coffee!'};
+as_slow:'Too Fast',as_fast:'Too Slow',as_good:'Good flow',as_over:'Over target',as_hit:'Target reached',as_time:'Time',as_skip:'Next step ›',as_get:'Get ready',as_target:'Target {0} g',as_pour_to:'Pour to {0} g',as_stepof:'Step {0} of {1}',as_wait:'Next: {0} in {1}',as_drain:'Drawdown',as_end:'Brew time reached',as_tapfin:'Tap Finish when you are done',ideal:'Ideal brew time (m:ss)',p_ideal:'Brew time',as_done:'Done. Enjoy your coffee!'};
 const t=(k,...a)=>{let s=T[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
 
 const E=()=>({w:'',f:'',s:''});
@@ -227,13 +242,13 @@ function drawHints(){[...$('pbox').children].forEach(d=>d.upd&&d.upd())}
 $('bon').onchange=()=>{rb.on=$('bon').checked;drawPours()};
 $('pm').onclick=()=>{if(rp.length>1){rp.pop();drawPours()}};
 $('pp').onclick=()=>{if(rp.length<10){rp.push(E());drawPours()}};
-const RF=['rn','rcof','rbr','rgr','rd','re','rr','rtp','rgs','rcm'];
+const RF=['rn','rcof','rbr','rgr','rd','re','rr','rtp','rgs','rxt','rcm'];
 function clearR(){edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];$('rmsg').textContent='';render()}
 $('an').onclick=clearR;
 $('ar').onclick=()=>{
  if(!$('rn').value.trim()){$('rmsg').textContent=t('need_name');return}
  if(!$('rcof').value){$('rmsg').textContent=t('need_coffee');return}
- const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
+ const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,xt:$('rxt').value.trim(),cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
  if(edR===null)db.r.push(r);else db.r[edR]=r;
  edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];save();$('rmsg').textContent=t('saved');
 };
@@ -246,11 +261,11 @@ function detail(r){
  const l1=[r.d&&r.d+' g coffee',r.e&&r.e+' g water',ratio,r.tp&&r.tp+' °C'].filter(Boolean).join(' · ');
  const bl=r.bl&&r.bl.on?pl(t('bloom'),r.bl):'';
  const ps=(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o,true));
- return [r.c,[r.br,r.gr].filter(Boolean).join(' · '),l1,r.gs&&t('grind_size')+': '+r.gs,bl,...ps,r.cm].filter(Boolean).join('\n');
+ return [r.c,[r.br,r.gr].filter(Boolean).join(' · '),l1,r.gs&&t('grind_size')+': '+r.gs,r.xt&&t('p_ideal')+': '+r.xt,bl,...ps,r.cm].filter(Boolean).join('\n');
 }
 function loadRecipe(x){
  edR=null;
- $('rn').value=x.n;$('rd').value=x.d||'';$('re').value=x.e||'';$('rtp').value=x.tp||'';$('rgs').value=x.gs||'';$('rcm').value=x.cm||'';
+ $('rn').value=x.n;$('rd').value=x.d||'';$('re').value=x.e||'';$('rtp').value=x.tp||'';$('rgs').value=x.gs||'';$('rxt').value=x.xt||'';$('rcm').value=x.cm||'';
  $('rcof').value=x.c;$('rbr').value=x.br||'';$('rgr').value=x.gr||'';
  rb={on:false,...E(),...x.bl};rp=x.p&&x.p.length?x.p.map(o=>({...E(),...o})):[E()];
  fromWater();
@@ -410,7 +425,7 @@ function renderBrew(){
  const r=db.r[bri];
  $('rph').textContent=r?r.n:'';
  const ratio=r&&num(r.d)>0&&num(r.e)>0?'1:'+(+(r.e/r.d).toFixed(1)):'';
- const rows=r?[['p_coffee',r.c],['p_brewer',r.br],['p_grinder',r.gr],['p_grind',r.gs],['p_dose',r.d&&r.d+' g'],['p_water',r.e&&r.e+' g'],['p_temp',r.tp&&r.tp+' °C'],['p_ratio',ratio]]:[];
+ const rows=r?[['p_coffee',r.c],['p_brewer',r.br],['p_grinder',r.gr],['p_grind',r.gs],['p_dose',r.d&&r.d+' g'],['p_water',r.e&&r.e+' g'],['p_temp',r.tp&&r.tp+' °C'],['p_ratio',ratio],['p_ideal',r.xt]]:[];
  $('params').replaceChildren(...rows.map(([k,v])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=t(k);b.textContent=v||'–';d.append(sm,b);return d}));
  $('plan').textContent=r?[r.bl&&r.bl.on?pl(t('bloom'),r.bl):'',...(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o,true))].filter(Boolean).join('\n'):'';
  $('bar').hidden=view!=='recipe';
@@ -421,51 +436,77 @@ function steps(r){
  if(!out.length&&num(r.e)>0)out.push({n:t('brew_h'),w:r.e,f:'',s:'0'});
  return out;
 }
-function beep(n){
+const tsec=v=>{v=String(v??'').trim();if(!v)return 0;const m=v.split(':');return m.length>1?(parseFloat(m[0])||0)*60+(parseFloat(m[1])||0):parseFloat(v)||0};
+const mmss=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function beep(n,f=880,d=.15,gap=250){
  if(!ac)return;let k=0;
- const b=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}if(++k<n)setTimeout(b,250)};
+ const b=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}if(++k<n)setTimeout(b,gap)};
  b();
 }
+const timed=o=>o&&o.s!==''&&o.s!=null;
 function startBrew(){
  const r=db.r[bri];if(!r)return;
- const st=steps(r);let c=0;const cum=st.map(o=>c=Math.max(c,num(o.w)||0));
+ const st=steps(r);if(!st.length)st.push({n:t('brew_h'),w:'',f:'',s:''});let c=0;const cum=st.map(o=>c=Math.max(c,num(o.w)||0));
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}
- timerReset();send(4,[0]);fl=[];timerStart();
- A={r,st,cum,idx:-1,t0:Date.now(),done:false};
- $('as-l').replaceChildren(...st.map(o=>{const l=document.createElement('li');l.textContent=pl(o.n,o,o.tot)||o.n;return l}));
- A.lis=[...$('as-l').children];
- show('assist');clearInterval(Aiv);Aiv=setInterval(assistTick,250);beep(1);assistTick();
+ timerReset();send(4,[0]);fl=[];
+ // ph: 'count' = 3 s countdown before step idx+1, 'pour' = step idx running, 'drain' = all pours done
+ A={r,st,cum,idx:-1,ph:'count',cd:Date.now()+3000,cdn:null,t0:0,hit:false,ended:false,xt:tsec(r.xt)};
+ show('assist');clearInterval(Aiv);Aiv=setInterval(assistTick,100);assistTick();
 }
 $('start').onclick=startBrew;
+function nextStep(now){
+ // after the current step: count down into the next one, or go to drawdown
+ if(A.idx>=A.st.length-1){A.ph='drain';return}
+ const nx=A.st[A.idx+1];
+ A.ph='count';A.cd=timed(nx)&&A.t0?Math.max(now,A.t0+num(nx.s)*1000):now+3000;A.cdn=null;
+}
+$('as-sk').onclick=()=>{if(!A)return;const now=Date.now();if(A.ph==='count')A.cd=now;else if(A.ph==='pour')nextStep(now+0);assistTick()};
 function assistTick(){
  if(!A)return;
- const el=(Date.now()-A.t0)/1000,st=A.st,cum=A.cum,last=st.length-1;
- while(A.idx<last){
-  const j=A.idx+1,o=st[j],timed=o.s!==''&&o.s!=null;
-  if(!(timed?el>=num(o.s):(j===0||poids>=cum[j-1]-2)))break;
-  A.idx=j;beep(1);
+ const now=Date.now(),st=A.st,cum=A.cum,last=st.length-1,final=cum[last]||0;
+ const el=A.t0?(now-A.t0)/1000:0;
+ // state changes
+ if(A.ph==='count'&&now>=A.cd){
+  if(!A.t0){A.t0=now;timerStart()}
+  A.idx++;A.ph='pour';A.hit=false;beep(1,1320,.4);
  }
- const cur=A.idx>=0?st[A.idx]:null,nx=st[A.idx+1];
- const tgt=cur?cum[A.idx]:0,final=cum[last]||0;
- const done=A.idx===last&&final>0&&poids>=final-1;
- const nextTxt=o=>o.s!==''&&o.s!=null?t('as_next',o.n,Math.max(0,Math.ceil(num(o.s)-el))):t('as_next_w',o.n,+(cum[st.indexOf(o)-1]||0).toFixed(1));
- let title,sub='';
- if(done){title=t('as_done');if(!A.done){A.done=true;beep(3)}}
- else if(!cur){title=nx?nextTxt(nx):t('brew_h')}
- else{title=tgt>0?t('as_pour',cur.n,+tgt.toFixed(1)):cur.n;sub=nx?nextTxt(nx):t('as_last')}
+ if(A.ph==='pour'){
+  const tgt=cum[A.idx],nx=st[A.idx+1];
+  if(tgt>0&&!A.hit&&poids>=tgt-0.5){A.hit=true;beep(2,880,.15,200)}
+  if(nx&&timed(nx)){if(el>=num(nx.s)-3)nextStep(now)}
+  else if(A.hit)nextStep(now);
+ }
+ if(A.ph==='drain'&&A.xt>0&&!A.ended&&el>=A.xt){A.ended=true;beep(3,880,.5,700)}
+ // countdown beeps, one per second
+ if(A.ph==='count'){const n=Math.ceil((A.cd-now)/1000);if(n>0&&n!==A.cdn){A.cdn=n;beep(1,660,.12)}}
+ // display
+ const ci=A.ph==='count'?A.idx+1:A.idx,cs=st[ci],tgt=A.ph==='drain'?0:cum[ci]||0;
+ let title='',sub='',big='',tg='',hint='',hc='';
+ if(A.ph==='count'){
+  const n=Math.max(1,Math.ceil((A.cd-now)/1000));
+  title=A.idx<0?t('as_get'):cs.n;
+  if(A.cd-now>3000){big=poids.toFixed(1)+' g';tg=st[A.idx]&&cum[A.idx]>0?t('as_target',+cum[A.idx].toFixed(1)):'';sub=t('as_wait',cs.n,mmss((A.cd-now)/1000));title=st[A.idx].n;if(A.hit){hint=t('as_hit');hc='ok'}}
+  else{big=String(n);tg=tgt>0?t('as_pour_to',+tgt.toFixed(1)):'';sub=t('as_stepof',ci+1,st.length)}
+ }else if(A.ph==='pour'){
+  const nx=st[ci+1];title=cs.n;sub=nx&&timed(nx)?t('as_wait',nx.n,mmss(num(nx.s)-el)):t('as_stepof',ci+1,st.length);big=poids.toFixed(1)+' g';tg=tgt>0?t('as_target',+tgt.toFixed(1)):'';
+  const ft=num(cs.f);
+  if(A.hit){hint=t('as_hit');hc='ok'}
+  else if(tgt>0&&poids>tgt+2){hint=t('as_over');hc='fast'}
+  else if(ft>0&&flowNow>0.3){const q=flowNow/ft;hint=t(q>1.2?'as_slow':q<0.8?'as_fast':'as_good');hc=q>1.2?'fast':q<0.8?'slow':'ok'}
+ }else{
+  title=A.ended?t('as_end'):t('as_drain');sub=A.ended?t('as_tapfin'):'';big=poids.toFixed(1)+' g';
+  if(A.ended){hint=t('as_done');hc='ok'}
+ }
  $('as-t').textContent=title;$('as-s').textContent=sub;
- $('as-b').style.width=(final>0?Math.min(100,Math.max(0,poids/final*100)):0)+'%';
- $('as-w').textContent=poids.toFixed(1)+' g';
- const ft=cur?num(cur.f):0;
+ $('as-big').textContent=big;$('as-big').className='as-big'+(A.ph==='count'&&A.cd-now<=3000?' cd':'');
+ $('as-tg').textContent=tg;$('as-h').textContent=hint;$('as-h').className='as-st '+hc;
+ $('as-tm').textContent=mmss(el)+(A.xt>0?' / '+mmss(A.xt):'');
+ const ft=cs&&A.ph!=='drain'?num(cs.f):0;
  $('as-f').textContent=flowNow.toFixed(1)+(ft>0?' / '+ft:'');
- let hint='';
- if(cur&&!done){
-  if(tgt>0&&poids>tgt+2)hint=t('as_over');
-  else if(ft>0&&flowNow>0.3){const q=flowNow/ft;hint=t(q>1.25?'as_slow':q<0.75?'as_fast':'as_good')}
- }
- $('as-h').textContent=hint;
- A.lis.forEach((l,i)=>{l.className=i<A.idx?'past':i===A.idx?'now':''});
+ $('as-water').style.height=(final>0?Math.min(100,Math.max(0,poids/final*100)):0)+'%';
+ $('as-tl').hidden=!(tgt>0&&final>0);$('as-tl').style.bottom=(final>0?tgt/final*100:0)+'%';
+ $('as-sk').hidden=A.ph==='drain';
 }
 function endBrew(saveIt){
  clearInterval(Aiv);Aiv=null;timerStop();
