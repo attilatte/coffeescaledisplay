@@ -14,8 +14,8 @@ body{margin:0 auto;max-width:480px;padding:16px;background:var(--bg);color:var(-
 .scn{display:flex;align-items:center;gap:10px;margin:4px 4px 12px}.scn b{display:block;font-size:18px}.scn small{display:block;font-size:13px;opacity:.7}.scn small:empty{display:none}
 .led{width:12px;height:12px;border-radius:50%;background:#8a948c;flex:none}.led.on{background:var(--green);box-shadow:0 0 0 4px rgba(103,187,136,.25)}
 .ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.ctl button{padding:14px 4px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.tile{padding:30px 12px;border:0;border-radius:18px;font-size:28px;color:#000;text-align:center}#n1,#n3{background:var(--green)}#n2,#n4{background:var(--purple)}#n3,#n4{font-size:24px;line-height:1.15}#n3 small,#n4 small{display:block;margin-top:8px;font-size:15px;opacity:.65}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.tiles .wide{grid-column:1/-1}#n5{background:var(--purple)}#n4.wide{background:#1b1b1b;color:var(--ink);border:1px solid #333;padding:22px 12px}
+.tile{padding:30px 12px;border:0;border-radius:18px;font-size:28px;color:#000;text-align:center}#n1,#n3{background:var(--green)}#n2{background:var(--purple)}#n3,#n4,#n5{font-size:24px;line-height:1.15}#n3 small,#n4 small,#n5 small{display:block;margin-top:8px;font-size:15px;opacity:.65}
 .tile .ic{font-size:28px;margin-bottom:6px}.tile b{font-size:19px}.tile small{opacity:.7;font-size:13px}
 .diag{margin-top:24px}
 section{background:var(--card);border-radius:12px;padding:12px;margin-top:12px}
@@ -164,11 +164,19 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 
  <div id="v-coffees">
   <button class="back" id="home1"></button>
-  <div class="tiles"><button class="tile" id="n3"><span data-i="avail_coffees"></span><small id="n3c"></small></button><button class="tile" id="n4"><span data-i="log_h"></span><small id="n4c"></small></button></div>
+  <div class="tiles"><button class="tile" id="n3"><span data-i="avail_coffees"></span><small id="n3c"></small></button><button class="tile" id="n5"><span data-i="my_recipes"></span><small id="n5c"></small></button><button class="tile wide" id="n4"><span data-i="log_h"></span><small id="n4c"></small></button></div>
  </div>
  <div id="v-avail" hidden>
   <button class="back" id="back4"></button>
   <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_pick"></div><h2 data-i="avail_coffees"></h2><div id="bcl"></div><p id="bcv" class="muted" data-i="no_avail"></p></section>
+ </div>
+ <div id="v-allrec" hidden>
+  <button class="back" id="back6"></button>
+  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_recipes"></div><h2 data-i="my_recipes"></h2><div id="arl"></div><p id="arv" class="muted" data-i="no_recipes_all"></p></section>
+ </div>
+ <div id="v-reccof" hidden>
+  <button class="back" id="back7"></button>
+  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_pick"></div><h2 id="rcfh"></h2><div id="rcfl"></div></section>
  </div>
  <div id="v-mybrews" hidden>
   <button class="back" id="back5"></button>
@@ -289,7 +297,7 @@ nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connec
 step_choose:'choosing the device',step_all:'choosing the device (full list)',step_connect:'connecting to {0}',step_services:'reading services',step_notif:'enabling notifications',step_ident:'identifying',
 no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale',
 avail_coffees:'My coffees',no_avail:'No coffee available. Add one, or switch it to available, in Editing → Coffee.',
-back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
+back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',back_myrec:'‹ My recipes',n_cof:'{0} coffees available',n_cof1:'1 coffee available',back_coffee_pick:'‹ Pick a coffee',my_recipes:'My recipes',no_recipes_all:'No recipe yet. Create one in Editing → Recipe.',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
 start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
 as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
 as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
@@ -487,8 +495,7 @@ function render(){
   const body=document.createElement('div');body.className='cc-b';
   const hd=document.createElement('div');hd.className='cc-h';
   const nm=document.createElement('b');nm.textContent=c.n;
-  const dot=document.createElement('span');dot.className='dot';dot.style.background=c.av===false?'#c0392b':'#2e9e55';dot.title=t(c.av===false?'unavail':'avail');
-  hd.append(nm,dot);body.append(hd);
+  hd.append(nm);body.append(hd);
   [[c.ro,c.or,c.rl,c.pr].filter(Boolean).join(' · '),[c.rd&&t('roast_date')+' '+c.rd,c.bs&&c.bs+' g'].filter(Boolean).join(' · ')].filter(Boolean).forEach(x=>{const d=document.createElement('div');d.className='cc-i';d.textContent=x;body.append(d)});
   {const fl=(c.fn||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(fl.length){const nb=document.createElement('div');nb.className='cc-n';fl.forEach(x=>{const ch=document.createElement('span');ch.textContent=x;nb.append(ch)});body.append(nb)}}
   const act=document.createElement('div');act.className='cc-a';
@@ -563,6 +570,10 @@ function recu(e){
   if(m[4]===5&&len>=11)showW(wt(m,5));
   else if(m[4]===11&&m[7]===5&&len>=14)showW(wt(m,8));
   else if(m[4]===8&&m[5]===0&&m[7]===5&&len>=14)showW(wt(m,8));
+  // the scale's own timer: button events (8: start 8, stop 10, reset 9) and timer values (7, or inside a heartbeat)
+  if(m[4]===8){if(m[5]===8)scaleTimer('start');else if(m[5]===10)scaleTimer('stop');else if(m[5]===9)scaleTimer('reset')}
+  else if(m[4]===7&&len>=9)scaleTime(m[5]*60+m[6]+m[7]/10);
+  else if(m[4]===11&&m[7]===7&&len>=12)scaleTime(m[8]*60+m[9]+m[10]/10);
  }
 }
 // Connection: keep one device, reconnect by itself, and re-ask for weights if they stop
@@ -641,21 +652,24 @@ setInterval(()=>{
 },1000);
 $('co').onclick=connecter;
 $('ta').onclick=()=>{fl=[];send(4,[0])};
-function timerStart(){if(tick)return;send(13,[0,0]);$('go').textContent=t('stop');tick=setInterval(()=>{sec++;setSeg('t',heure())},1000)}
-function timerStop(){if(!tick)return;clearInterval(tick);tick=null;send(13,[0,2]);$('go').textContent=t('chrono')}
-function timerReset(){clearInterval(tick);tick=null;sec=0;setSeg('t',heure());$('go').textContent=t('chrono');send(13,[0,2]);send(13,[0,1])}
+let lastST=null,appStop=0;
+function scaleTimer(a){if(a==='start'){if(!tick&&Date.now()-appStop>2000)timerStart(true)}else if(a==='stop'){if(tick)timerStop(true)}else if(a==='reset'){timerReset(true)}}
+function scaleTime(v){if(lastST!==null&&v>lastST&&!tick&&Date.now()-appStop>2000)timerStart(true);if(lastST!==null&&v===0&&lastST>0&&!tick){sec=0;setSeg('t',heure())}lastST=v;if(tick&&Math.abs(Math.floor(v)-sec)>=2){sec=Math.floor(v);setSeg('t',heure())}}
+function timerStart(fs){if(tick)return;if(!fs)send(13,[0,0]);$('go').textContent=t('stop');tick=setInterval(()=>{sec++;setSeg('t',heure())},1000)}
+function timerStop(fs){if(!tick)return;clearInterval(tick);tick=null;if(!fs){appStop=Date.now();send(13,[0,2])}$('go').textContent=t('chrono')}
+function timerReset(fs){clearInterval(tick);tick=null;sec=0;lastST=null;setSeg('t',heure());$('go').textContent=t('chrono');if(!fs){send(13,[0,2]);send(13,[0,1])}}
 $('go').onclick=()=>tick?timerStop():timerStart();
 $('rz').onclick=timerReset;
 
 // Brewing: coffees -> recipes -> parameters -> assisted brew
-let view='coffees',bc=null,bri=null,bi=null,A=null,Aiv=null,ac=null,wl=null;
-function show(v){view=v;['coffees','avail','mybrews','recipes','recipe','assist','brew'].forEach(k=>$('v-'+k).hidden=k!==v);renderBrew();scrollTo(0,0)}
+let rgk='',recFrom='recipes',view='coffees',bc=null,bri=null,bi=null,A=null,Aiv=null,ac=null,wl=null;
+function show(v){view=v;['coffees','avail','allrec','reccof','mybrews','recipes','recipe','assist','brew'].forEach(k=>$('v-'+k).hidden=k!==v);renderBrew();scrollTo(0,0)}
 $('back1').onclick=()=>show('avail');$('back4').onclick=$('back5').onclick=()=>show('coffees');$('n3').onclick=()=>show('avail');$('n4').onclick=()=>show('mybrews');
-$('back2').onclick=()=>show('recipes');
+$('back2').onclick=()=>show(recFrom);$('back6').onclick=()=>show('coffees');$('back7').onclick=()=>show('allrec');$('n5').onclick=()=>show('allrec');
 $('back3').onclick=()=>show('mybrews');
 function card(text,fn){const b=document.createElement('button');b.className='card';b.textContent=text;b.onclick=fn;return b}
 function renderBrew(){
- $('back1').textContent=t('back_coffees');$('back4').textContent=$('back5').textContent=t('back_brewing');$('back2').textContent=t('back_recipes');
+ $('back1').textContent=t('back_coffees');$('back4').textContent=$('back5').textContent=t('back_brewing');$('back2').textContent=t(recFrom==='allrec'?'back_myrec':recFrom==='reccof'?'back_coffee_pick':'back_recipes');$('back6').textContent=t('back_brewing');$('back7').textContent=t('back_myrec');
  const av=db.c.filter(c=>c.av!==false);
  $('n3c').textContent=av.length+' '+(av.length===1?'coffee':'coffees');$('n4c').textContent=db.b.length+' '+(db.b.length===1?'brew':'brews');
  $('bcl').replaceChildren(...av.map(c=>{
@@ -664,7 +678,21 @@ function renderBrew(){
  $('bcv').hidden=av.length>0;
  $('rch').textContent=t('recipes_for',bc||'');
  const rs=db.r.map((x,i)=>[x,i]).filter(([x])=>x.c===bc);
- $('brl').replaceChildren(...rs.map(([x,i])=>card([x.n,[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')].filter(Boolean).join('\n'),()=>{bri=i;show('recipe')})));
+ $('brl').replaceChildren(...rs.map(([x,i])=>card([x.n,[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')].filter(Boolean).join('\n'),()=>{bri=i;recFrom='recipes';show('recipe')})));
+ {const grp=new Map();db.r.forEach((x,i)=>{const k=(x.n||'').trim().toLowerCase();if(!grp.has(k))grp.set(k,[]);grp.get(k).push([x,i])});
+  const gs=[...grp.values()].sort((a,b)=>(a[0][0].n||'').localeCompare(b[0][0].n||''));
+  const rng=(g,k)=>{const v=[...new Set(g.map(([y])=>num(y[k])).filter(z=>z>0))].sort((p,q)=>p-q);return !v.length?'':v.length===1?v[0]+' g':v[0]+'–'+v[v.length-1]+' g'};
+  $('arl').replaceChildren(...gs.map(g=>{const [x,i]=g[0];
+   const dz=[rng(g,'d'),rng(g,'e')].filter(Boolean).join(' / ');
+   const na=g.filter(([y])=>{const c=db.c.find(z=>z.n===y.c);return c&&c.av!==false}).length;
+   const txt=[x.n,dz,t(na===1?'n_cof1':'n_cof',na)].filter(Boolean).join('\n');
+   if(g.length===1)return card(txt,()=>{bri=i;bc=x.c;recFrom='allrec';show('recipe')});
+   return card(txt,()=>{rgk=(x.n||'').trim().toLowerCase();show('reccof')})}));
+  $('arv').hidden=db.r.length>0;$('n5c').textContent=gs.length+' '+(gs.length===1?'recipe':'recipes');
+  let rg=db.r.map((x,i)=>[x,i]).filter(([x])=>(x.n||'').trim().toLowerCase()===rgk);
+  {const av=rg.filter(([x])=>{const c=db.c.find(z=>z.n===x.c);return c&&c.av!==false});if(av.length)rg=av}
+  $('rcfh').textContent=rg.length?rg[0][0].n:'';
+  $('rcfl').replaceChildren(...rg.map(([x,i])=>{const c=db.c.find(z=>z.n===x.c);return card([x.c||'–',[c&&c.ro,c&&c.rl,x.d&&x.e&&x.d+' g / '+x.e+' g'].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),()=>{bri=i;bc=x.c;recFrom='reccof';show('recipe')})}))}
  $('brv').hidden=rs.length>0;
  const r=db.r[bri];
  $('rph').textContent=r?r.n:'';
