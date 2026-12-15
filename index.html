@@ -29,7 +29,7 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
 .trk::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .sw input:checked+.trk{background:#2e9e55}.sw input:checked+.trk::after{left:22px}
 .sw.neutral .trk{background:#8a948c}.sw.neutral input:checked+.trk{background:var(--accent)}
-.pb{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}.pt{font-weight:600;margin-bottom:6px}
+.pb{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}.pt{font-weight:600;margin-bottom:6px}.ph{display:block;opacity:.7;margin-top:4px}.ph:empty{display:none}
 .stepper{align-items:center;margin:8px 0}.stepper b{text-align:center;flex:0 0 32px}.stepper button{flex:0 0 44px}
 
 .back{margin-bottom:8px}
@@ -130,7 +130,7 @@ gear_new:'New gear',gear_edit:'Edit gear',gear_name:'Name (e.g. Comandante C40)'
 grinder:'Grinder',brewer:'Brewer',filter:'Filter',scale:'Scale',kettle:'Kettle',water_t:'Water',other:'Other',
 recipe_new:'New recipe',recipe_edit:'Edit recipe',recipe_name:'Recipe name',pick_coffee:'Select coffee',pick_brewer:'Select brewer',pick_grinder:'Select grinder',
 dose:'Coffee dose (g)',water:'Water dose (g)',ratio:'Ratio 1 : x',temp:'Water temp (°C)',grind_size:'Grind size',
-pours_h:'Pours',bloom:'Bloom',pours_n:'Number of pours',pour_n:'Pour {0}',water_g:'Water (g)',flow_gs:'Flow (g/s)',start_s:'Start (s)',
+pours_h:'Pours',bloom:'Bloom',pours_n:'Number of pours',pour_n:'Pour {0}',water_g:'Water (g)',water_tot:'Total water (g)',pour_add:'+{0} g this pour',flow_gs:'Flow (g/s)',start_s:'Start (s)',
 add_recipe:'Add recipe',my_recipes:'My recipes',no_recipes:'No recipe yet.',
 edit:'Edit',del:'Delete',confirm:'Confirm?',need_coffee:'Select a coffee first (add one in the Coffee tab).',need_name:'Give it a name.',saved:'Saved.',
 water_prog:'Water: {0} / {1} g',save_fail:'Could not save in this browser',
@@ -148,6 +148,9 @@ const t=(k,...a)=>{let s=T[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));retu
 const E=()=>({w:'',f:'',s:''});
 let db={c:[],g:[],r:[],h:[]},edC=null,edG=null,edR=null,sub='coffee',rb={on:false,...E()},rp=[E()];
 try{db=Object.assign(db,JSON.parse(localStorage.getItem('cafe')))}catch(e){}
+// Older recipes stored water per pour; convert them once to running totals
+db.r.forEach(r=>{if(r.tw)return;let c=r.bl&&r.bl.on?parseFloat(r.bl.w)||0:0;(r.p||[]).forEach(o=>{const w=parseFloat(o.w);if(w>0){c+=w;o.w=String(+c.toFixed(1))}});r.tw=1});
+try{localStorage.setItem('cafe',JSON.stringify(db))}catch(e){}
 // Migrate data from earlier versions
 db.c.forEach(c=>{if(c.o&&!c.cm)c.cm=c.o});
 db.r.forEach(r=>{if(r.gs===undefined)r.gs=r.m||'';if(r.cm===undefined)r.cm=r.s||'';r.bl=r.bl||{on:false,...E()};r.p=r.p||[]});
@@ -202,20 +205,25 @@ function fromRatio(){const d=num($('rd').value),r=num($('rr').value);if(d>0&&r>0
 $('rd').oninput=()=>{if(num($('rr').value)>0)fromRatio();else fromWater()};
 $('re').oninput=fromWater;
 $('rr').oninput=fromRatio;
-function block(title,o){
+function block(title,o,tot,prev){
  const d=document.createElement('div');d.className='pb';
  const h=document.createElement('div');h.className='pt';h.textContent=title;
  const r=document.createElement('div');r.className='row';
- [['w','water_g'],['f','flow_gs'],['s','start_s']].forEach(([k,lb])=>{
+ const hint=document.createElement('small');hint.className='ph';
+ const upd=()=>{const w=num(o.w),p=prev?prev():0;hint.textContent=tot&&w>0&&p>0?t('pour_add',+(w-p).toFixed(1)):''};
+ [['w',tot?'water_tot':'water_g'],['f','flow_gs'],['s','start_s']].forEach(([k,lb])=>{
   const l=document.createElement('label');l.className='lb';const s=document.createElement('span');s.textContent=t(lb);
-  const i=document.createElement('input');i.type='number';i.inputMode='decimal';i.min='0';i.step='any';i.value=o[k];i.oninput=()=>{o[k]=i.value};
+  const i=document.createElement('input');i.type='number';i.inputMode='decimal';i.min='0';i.step='any';i.value=o[k];i.oninput=()=>{o[k]=i.value;if(k==='w')drawHints()};
   l.append(s,i);r.append(l)});
- d.append(h,r);return d;
+ d.append(h,r,hint);d.upd=upd;upd();return d;
 }
 function drawPours(){
  $('bon').checked=rb.on;$('bbox').hidden=!rb.on;$('bbox').replaceChildren(block(t('bloom'),rb));
- $('pn').textContent=rp.length;$('pbox').replaceChildren(...rp.map((o,i)=>block(t('pour_n',i+1),o)));
+ $('pn').textContent=rp.length;$('pbox').replaceChildren(...rp.map((o,i)=>block(t('pour_n',i+1),o,true,()=>prevTotal(i))));
 }
+// Scale total reached before pour i (last filled pour, or the bloom)
+function prevTotal(i){for(let j=i-1;j>=0;j--)if(num(rp[j].w)>0)return num(rp[j].w);return rb.on?num(rb.w)||0:0}
+function drawHints(){[...$('pbox').children].forEach(d=>d.upd&&d.upd())}
 $('bon').onchange=()=>{rb.on=$('bon').checked;drawPours()};
 $('pm').onclick=()=>{if(rp.length>1){rp.pop();drawPours()}};
 $('pp').onclick=()=>{if(rp.length<10){rp.push(E());drawPours()}};
@@ -225,19 +233,19 @@ $('an').onclick=clearR;
 $('ar').onclick=()=>{
  if(!$('rn').value.trim()){$('rmsg').textContent=t('need_name');return}
  if(!$('rcof').value){$('rmsg').textContent=t('need_coffee');return}
- const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o}))};
+ const r={n:$('rn').value.trim(),c:$('rcof').value,br:$('rbr').value,gr:$('rgr').value,d:$('rd').value,e:$('re').value,tp:$('rtp').value,gs:$('rgs').value,cm:$('rcm').value,bl:{...rb},p:rp.map(o=>({...o})),tw:1};
  if(edR===null)db.r.push(r);else db.r[edR]=r;
  edR=null;RF.forEach(i=>$(i).value='');rb={on:false,...E()};rp=[E()];save();$('rmsg').textContent=t('saved');
 };
-function pl(label,o){
- const p=[o.w&&o.w+' g',o.s!==''&&o.s!=null?'at '+o.s+' s':'',o.f&&o.f+' g/s'].filter(Boolean);
+function pl(label,o,tot){
+ const p=[o.w&&(tot?'to ':'')+o.w+' g',o.s!==''&&o.s!=null?'at '+o.s+' s':'',o.f&&o.f+' g/s'].filter(Boolean);
  return p.length?label+': '+p.join(', '):'';
 }
 function detail(r){
  const ratio=num(r.d)>0&&num(r.e)>0?'1:'+(+(r.e/r.d).toFixed(1)):'';
  const l1=[r.d&&r.d+' g coffee',r.e&&r.e+' g water',ratio,r.tp&&r.tp+' °C'].filter(Boolean).join(' · ');
  const bl=r.bl&&r.bl.on?pl(t('bloom'),r.bl):'';
- const ps=(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o));
+ const ps=(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o,true));
  return [r.c,[r.br,r.gr].filter(Boolean).join(' · '),l1,r.gs&&t('grind_size')+': '+r.gs,bl,...ps,r.cm].filter(Boolean).join('\n');
 }
 function loadRecipe(x){
@@ -404,12 +412,12 @@ function renderBrew(){
  const ratio=r&&num(r.d)>0&&num(r.e)>0?'1:'+(+(r.e/r.d).toFixed(1)):'';
  const rows=r?[['p_coffee',r.c],['p_brewer',r.br],['p_grinder',r.gr],['p_grind',r.gs],['p_dose',r.d&&r.d+' g'],['p_water',r.e&&r.e+' g'],['p_temp',r.tp&&r.tp+' °C'],['p_ratio',ratio]]:[];
  $('params').replaceChildren(...rows.map(([k,v])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=t(k);b.textContent=v||'–';d.append(sm,b);return d}));
- $('plan').textContent=r?[r.bl&&r.bl.on?pl(t('bloom'),r.bl):'',...(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o))].filter(Boolean).join('\n'):'';
+ $('plan').textContent=r?[r.bl&&r.bl.on?pl(t('bloom'),r.bl):'',...(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o,true))].filter(Boolean).join('\n'):'';
  $('bar').hidden=view!=='recipe';
 }
 function steps(r){
  const out=[];if(r.bl&&r.bl.on)out.push({n:t('bloom'),w:r.bl.w,f:r.bl.f,s:r.bl.s});
- (r.p||[]).forEach((o,i)=>out.push({n:t('pour_n',i+1),w:o.w,f:o.f,s:o.s}));
+ (r.p||[]).forEach((o,i)=>out.push({n:t('pour_n',i+1),w:o.w,f:o.f,s:o.s,tot:1}));
  if(!out.length&&num(r.e)>0)out.push({n:t('brew_h'),w:r.e,f:'',s:'0'});
  return out;
 }
@@ -420,12 +428,12 @@ function beep(n){
 }
 function startBrew(){
  const r=db.r[bri];if(!r)return;
- const st=steps(r);let c=0;const cum=st.map(o=>c+=num(o.w)||0);
+ const st=steps(r);let c=0;const cum=st.map(o=>c=Math.max(c,num(o.w)||0));
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}
  timerReset();send(4,[0]);fl=[];timerStart();
  A={r,st,cum,idx:-1,t0:Date.now(),done:false};
- $('as-l').replaceChildren(...st.map(o=>{const l=document.createElement('li');l.textContent=pl(o.n,o)||o.n;return l}));
+ $('as-l').replaceChildren(...st.map(o=>{const l=document.createElement('li');l.textContent=pl(o.n,o,o.tot)||o.n;return l}));
  A.lis=[...$('as-l').children];
  show('assist');clearInterval(Aiv);Aiv=setInterval(assistTick,250);beep(1);assistTick();
 }
