@@ -138,7 +138,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .fold .fi{width:30px;height:30px;border-radius:50%;background:var(--purple);position:relative;flex:none}
 .fold .fi::before,.fold .fi::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2.5px;margin:-1.25px 0 0 -7px;background:#000;border-radius:2px;transition:transform .2s}
 .fold .fi::after{transform:rotate(90deg)}.fold.open .fi::after{transform:rotate(0)}
-.fold #cbody{margin-top:12px}.fold #cm:empty{display:none}
+.fold #cbody,.fold #gbody{margin-top:12px}.fold #gm:empty{display:none}#gbody .lb select{display:block;width:100%;margin-top:4px}
+.gcard .cc-b{border-left-color:var(--purple);display:flex;flex-direction:column;justify-content:center}.gcard .gc-br{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:2px}.gcard .gc-n{font-size:20px}.gcard .cc-a{flex-direction:row;width:auto}.gcard .ib{width:52px;min-height:56px}.gcard .ib+.ib{border-top:0;border-left:1px solid #2a2a2a}.fold #cm:empty{display:none}
 
 .ccard .cc-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ccard .cc-n span{font-size:14px;padding:4px 10px;border-radius:999px;background:rgba(183,152,199,.16);color:#e3d2ec;border:1px solid rgba(183,152,199,.35)}
@@ -151,6 +152,18 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .bar-say small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a5a8a;margin-bottom:4px}
 .bar-say p{margin:0;font-size:16px;line-height:1.45}
 @keyframes bsin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.topbar .back{margin-bottom:0}
+.topbar .tbr{background:var(--purple);color:#000;border:0;border-radius:999px;padding:9px 16px;font-size:15px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.flt[hidden]{display:none}
+.h2r{display:flex;align-items:center;justify-content:space-between;gap:10px}.h2r h2{margin-bottom:16px}
+.fbtn{position:relative;flex:none;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#1b1b1b;border:1px solid #333;color:var(--ink);margin-bottom:14px}.fbtn svg{width:22px;height:22px}.fbtn.open{background:var(--purple);color:#000;border-color:var(--purple)}
+.fbtn .fdot{display:none;position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--green)}.fbtn.act .fdot{display:block}
+.flt select{width:100%;font-size:15px;padding:9px 10px;border-radius:999px;background:#151515;color:var(--ink)}
+.flt select.on{border-color:var(--green);color:var(--green)}
+.flt #fclr,.flt #jclr{border-radius:999px;padding:9px 10px;font-size:15px;color:#e0766b;background:transparent}
+.rchips{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}.rchips i{font-style:normal;font-size:14px;padding:3px 10px;border-radius:999px;background:rgba(183,152,199,.16);color:#e3d2ec;border:1px solid rgba(183,152,199,.35);line-height:1.4}
+.note .bc{align-items:flex-start}.note .bc b{line-height:1.5}
 </style></head><body>
 <main id="p0">
  <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div></div>
@@ -171,16 +184,17 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
   <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_pick"></div><h2 data-i="avail_coffees"></h2><div id="bcl"></div><p id="bcv" class="muted" data-i="no_avail"></p></section>
  </div>
  <div id="v-allrec" hidden>
-  <button class="back" id="back6"></button>
-  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_recipes"></div><h2 data-i="my_recipes"></h2><div id="arl"></div><p id="arv" class="muted" data-i="no_recipes_all"></p></section>
+  <div class="topbar"><button class="back" id="back6"></button><button class="tbr" id="tobrews"><span data-i="log_h"></span> ›</button></div>
+  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_recipes"></div><div class="h2r"><h2 data-i="my_recipes"></h2><button class="fbtn" id="fbtn" aria-label="Filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><i class="fdot"></i></button></div>
+  <div class="flt" id="flt" hidden><select id="fco"></select><select id="fpr"></select><select id="fge"></select><select id="fnt"></select><button id="fclr" data-i="f_clear" hidden></button></div><div id="arl"></div><p id="arv" class="muted" data-i="no_recipes_all"></p></section>
  </div>
  <div id="v-reccof" hidden>
   <button class="back" id="back7"></button>
   <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_pick"></div><h2 id="rcfh"></h2><div id="rcfl"></div></section>
  </div>
  <div id="v-mybrews" hidden>
-  <button class="back" id="back5"></button>
-  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_journal"></div><h2 data-i="log_h"></h2><div id="bl"></div><ul id="hist"></ul><p id="vide" class="muted" data-i="log_empty"></p></section>
+  <div class="topbar"><button class="back" id="back5"></button><button class="tbr" id="jhome" data-i="home_r"></button></div>
+  <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_journal"></div><div class="h2r"><h2 data-i="mybrews_h"></h2><button class="fbtn" id="jbtn" aria-label="Filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><i class="fdot"></i></button></div><div class="flt" id="jflt" hidden><select id="jdt"></select><select id="jco"></select><select id="jre"></select><select id="jsc"></select><button id="jclr" data-i="f_clear" hidden></button></div><div id="bl"></div><ul id="hist"></ul><p id="vide" class="muted" data-i="log_empty"></p></section>
  </div>
 
  <div id="v-recipes" hidden>
@@ -195,8 +209,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
  </div>
 
  <div id="v-brew" hidden>
-  <button class="back" id="back3"></button>
-  <div class="bar-say" id="bsay"><div class="bs-av" id="bsav"></div><div class="bs-bub"><small>Your barista</small><p id="bstx"></p></div></div>
+  <div class="topbar"><button class="back" id="back3"></button><button class="tbr" id="bhome" data-i="home_r"></button></div>
+  <div class="bar-say" id="bsay"><div class="bs-av" id="bsav"></div><div class="bs-bub" id="bsbub"><p id="bstx"></p></div></div>
   <section class="note"><i class="tape"></i><div class="nt-k" data-i="k_brew"></div><h2 id="bh"></h2><p id="bsum" class="muted"></p>
    <div class="ch" id="bch"></div>
   </section>
@@ -226,20 +240,22 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
  <div id="s-coffee">
   <section class="fold" id="csec"><button type="button" class="fh" id="cth"><h2 id="ct"></h2><span class="fi" aria-hidden="true"></span></button><div id="cbody">
   <input id="cn" data-p="coffee_name"><input id="cro" data-p="roaster"><input id="cor" data-p="origin">
-  <div class="lb" data-i="roast_pick"></div>
-  <input type="hidden" id="crl"><div class="seg3" id="crb"><button type="button" data-v="Light" data-i="light"></button><button type="button" data-v="Medium" data-i="medium"></button><button type="button" data-v="Dark" data-i="dark"></button></div>
   <input id="cpr" list="procs" data-p="process">
   <datalist id="procs"><option value="Washed"><option value="Natural"><option value="Honey"><option value="Anaerobic"></datalist>
+  <label class="lb"><span data-i="cnotes"></span><input id="cfn" data-p="cnotes_p"></label>
+  <div class="lb" data-i="roast_pick"></div>
+  <input type="hidden" id="crl"><div class="seg3" id="crb"><button type="button" data-v="Light" data-i="light"></button><button type="button" data-v="Medium" data-i="medium"></button><button type="button" data-v="Dark" data-i="dark"></button></div>
   <div class="row"><label class="lb"><span data-i="roast_date"></span><input id="crd" type="date"></label><label class="lb"><span data-i="bag"></span><input id="cbs" type="number" inputmode="decimal" min="0" step="any"></label></div>
-  <label class="lb"><span data-i="cnotes"></span><input id="cfn" data-p="cnotes_p"></label><label class="lb"><span data-i="comment"></span><textarea id="ccm" rows="3" data-p="comment_p"></textarea></label>
+  <label class="lb"><span data-i="comment"></span><textarea id="ccm" rows="3" data-p="comment_p"></textarea></label>
   <label class="sw"><input type="checkbox" id="cav" checked><span class="trk"></span><span id="cavl"></span></label>
   <div class="row"><button class="main" id="ca"></button><button id="cx" data-i="cancel"></button></div></div><p id="cm" class="muted"></p></section>
   <section><h2 data-i="my_coffees"></h2><ul class="rec" id="cl"></ul><p id="cvide" class="muted" data-i="no_coffee"></p></section>
  </div>
 
  <div id="s-setup" hidden>
-  <section><h2 id="gt"></h2><select id="gty"></select><input id="gn" data-p="gear_name">
-  <div class="row"><button class="main" id="ga"></button><button id="gx" hidden data-i="cancel"></button></div><p id="gm" class="muted"></p></section>
+  <section class="fold" id="gsec"><button type="button" class="fh" id="gth"><h2 id="gt"></h2><span class="fi" aria-hidden="true"></span></button><div id="gbody" class="fb">
+  <label class="lb"><span data-i="gear_type"></span><select id="gty"></select></label><input id="gb" data-p="gear_brand"><input id="gn" data-p="gear_name">
+  <div class="row"><button class="main" id="ga"></button><button id="gx" data-i="cancel"></button></div></div><p id="gm" class="muted"></p></section>
   <section><h2 data-i="my_gear"></h2><div id="gl"></div><p id="gvide" class="muted" data-i="no_gear"></p></section>
  </div>
 
@@ -281,11 +297,11 @@ function setSeg(el,str){if(typeof el==='string')el=$(el);if(!el)return;str=Strin
 const $=id=>document.getElementById(id);
 const T={
 brewing:'Brewing',duck_h:'Your duck',duck_classic:'Classic',duck_hockey:'Hockey',duck_silver:'Silver',duck_barista:'Barista',duck_frog:'Frog',duck_seaplane:'Seaplane',duck_flamingo:'Flamingo',duck_boat:'Boat',duck_dragonfly:'Dragonfly',duck_mint:'Mint',duck_lavender:'Lavender',duck_none:'No duck',roast_pick:'Roast',light:'Light',medium:'Medium',dark:'Dark',dup:'Duplicate',dup_msg:'Copy of the recipe: choose the coffee, then add it.',editing:'Editing',brewing_sub:'Pick a coffee and brew, see your brews',editing_sub:'Coffees, gear and recipes',home:'‹ Home',time:'Time',flow:'Flow',no_scale_c:'No scale connected',connect:'Connect',tare:'Tare',chrono:'Timer',stop:'Stop',zero:'Reset',
-brew_h:'Brew',no_recipe:'No recipe yet',log_btn:'Save this brew',log_h:'My brews',log_empty:'No brews saved yet.',diag:'Bluetooth diagnostics',received:'Received:',
+brew_h:'Brew',no_recipe:'No recipe yet',log_btn:'Save this brew',log_h:'Brew journal',log_empty:'No brews saved yet.',diag:'Bluetooth diagnostics',received:'Received:',
 sub_coffee:'Coffee',sub_setup:'Setup',sub_recipe:'Recipe',
 coffee_new:'Add coffee',coffee_edit:'Edit coffee',coffee_name:'Name of coffee',roaster:'Roaster',origin:'Origin',roast:'Roast',process:'Process',roast_date:'Roast date',bag:'Bag size (g)',comment:'Comment',
 avail:'Available',unavail:'Not available',add_coffee:'Save coffee',cnotes:'Tasting notes',cnotes_p:'e.g. jasmine, peach, honey',comment_p:'Brew tips, where you bought it… (not shown on the card)',update:'Update',cancel:'Cancel',my_coffees:'My coffees',no_coffee:'No coffee yet.',
-gear_new:'New gear',gear_edit:'Edit gear',gear_name:'Name (e.g. Comandante C40)',add_gear:'Add gear',my_gear:'My setup',no_gear:'No gear yet.',
+gear_new:'Add gear',gear_type:'Type',gear_brand:'Brand (e.g. Comandante)',gear_edit:'Edit gear',gear_name:'Name (e.g. C40 MK4)',add_gear:'Save gear',my_gear:'My setup',no_gear:'No gear yet.',
 grinder:'Grinder',brewer:'Brewer',filter:'Filter',scale:'Scale',kettle:'Kettle',water_t:'Water',other:'Other',
 recipe_new:'New recipe',recipe_edit:'Edit recipe',recipe_name:'Recipe name',pick_coffee:'Select coffee',pick_brewer:'Select brewer',pick_grinder:'Select grinder',
 dose:'Coffee dose (g)',water:'Water dose (g)',ratio:'Ratio 1 : x',temp:'Water temp (°C)',grind_size:'Grind size',
@@ -297,11 +313,11 @@ nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connec
 step_choose:'choosing the device',step_all:'choosing the device (full list)',step_connect:'connecting to {0}',step_services:'reading services',step_notif:'enabling notifications',step_ident:'identifying',
 no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale',
 avail_coffees:'My coffees',no_avail:'No coffee available. Add one, or switch it to available, in Editing → Coffee.',
-back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',back_myrec:'‹ My recipes',n_cof:'{0} coffees available',n_cof1:'1 coffee available',back_coffee_pick:'‹ Pick a coffee',my_recipes:'My recipes',no_recipes_all:'No recipe yet. Create one in Editing → Recipe.',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
+back_coffees:'‹ My coffees',back_recipes:'‹ Recipes',back_myrec:'‹ My recipes',f_clear:'Clear',j_anytime:'Any date',j_today:'Today',j_7:'Last 7 days',j_30:'Last 30 days',j_365:'Last year',j_recipe:'All recipes',j_grade:'Any rating',j_unrated:'Not rated',j_none:'No brew matches these filters.',f_none:'No recipe matches these filters.',f_coffee:'All coffees',f_process:'All processes',f_gear:'All gear',f_notes:'All notes',n_cof:'{0} coffees available',n_cof1:'1 coffee available',back_coffee_pick:'‹ Pick a coffee',my_recipes:'My recipes',no_recipes_all:'No recipe for an available coffee yet. Create one in Editing → Recipe, or switch a coffee to available.',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
 start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
 as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
 as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
-as_slow:'Too Fast',as_fast:'Too Slow',as_good:'Good flow',as_over:'Over target',as_hit:'Wait',as_time:'Time',as_skip:'Next step ›',as_get:'Get ready',as_target:'Target {0} g',as_pour_to:'Pour to {0} g',as_stepof:'Step {0} of {1}',as_wait:'Next: {0} in {1}',as_drain:'Drawdown',as_end:'Brew time reached',as_tapfin:'Tap Finish when you are done',ideal:'Ideal brew time',back_brews:'‹ My brews',back_brewing:'‹ Brewing',table:'Show data table',rate_h:'Rate this brew',score:'Overall (0–10)',notes:'Tasting notes',ch_w:'Water (g)',ch_f:'Flow (g/s)',ch_t:'Time',ch_ideal:'ideal',assist_h:'Brew assistant',lead:'Stop warning (s before target)',lead_help:'Raise it if you overshoot the target, lower it if you stop too early.',body:'Body',acidity:'Acidity',aroma:'Aroma',sweetness:'Sweetness',bitterness:'Bitterness',min:'Minutes',sec:'Seconds',as_stop:'STOP',as_stopat:'stop at {0} g',p_ideal:'Brew time',recipe_k:'Recipe',k_pick:'Pick a coffee',k_journal:'Brew journal',k_recipes:'Pick a recipe',k_brew:'Brew',k_taste:'Tasting notes',plan_h:'Brew plan',to_g:'to {0} g',as_done:'Done. Enjoy your coffee!'};
+as_slow:'Too Fast',as_fast:'Too Slow',as_good:'Good flow',as_over:'Over target',as_hit:'Wait',as_time:'Time',as_skip:'Next step ›',as_get:'Get ready',as_target:'Target {0} g',as_pour_to:'Pour to {0} g',as_stepof:'Step {0} of {1}',as_wait:'Next: {0} in {1}',as_drain:'Drawdown',as_end:'Brew time reached',as_tapfin:'Tap Finish when you are done',ideal:'Ideal brew time',back_brews:'‹ Brew journal',back_brewing:'‹ Brewing',table:'Show data table',rate_h:'Rate this brew',score:'Overall (0–10)',notes:'Tasting notes',ch_w:'Water (g)',ch_f:'Flow (g/s)',ch_t:'Time',ch_ideal:'ideal',assist_h:'Brew assistant',lead:'Stop warning (s before target)',lead_help:'Raise it if you overshoot the target, lower it if you stop too early.',body:'Body',acidity:'Acidity',aroma:'Aroma',sweetness:'Sweetness',bitterness:'Bitterness',min:'Minutes',sec:'Seconds',as_stop:'STOP',as_stopat:'stop at {0} g',p_ideal:'Brew time',recipe_k:'Recipe',k_pick:'Pick a coffee',k_journal:'Brew journal',home_r:'Home ›',mybrews_h:'My brews',k_recipes:'Pick a recipe',k_brew:'Brew',k_taste:'Tasting notes',plan_h:'Brew plan',to_g:'to {0} g',as_done:'Done. Enjoy your coffee!'};
 const t=(k,...a)=>{let s=T[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
 
 const E=()=>({w:'',f:'',s:''});
@@ -332,7 +348,7 @@ function page(n){
  $('home1').textContent=$('home2').textContent=t('home');
  ['coffee','setup','recipe'].forEach(k=>{$('s-'+k).hidden=sub!==k;$('e-'+k).classList.toggle('on',sub===k)});
 }
-const route=()=>{const h=location.hash,n=h==='#editing'?2:h==='#brewing'?1:0;if(n===1&&view!=='assist'&&view!=='brew')show('coffees');page(n);scrollTo(0,0)};
+const route=()=>{const h=location.hash,n=h==='#editing'?2:h==='#brewing'?1:0;if(n===1&&view!=='assist'&&view!=='brew')show('allrec');page(n);scrollTo(0,0)};
 $('n1').onclick=()=>{location.hash='brewing'};
 $('n2').onclick=()=>{location.hash='editing'};
 $('home1').onclick=$('home2').onclick=()=>{location.hash=''};
@@ -354,13 +370,17 @@ $('ca').onclick=()=>{
  edC=null;cOpen=false;CF.forEach(i=>$(i).value='');$('cav').checked=true;save();$('cm').textContent=t('saved');setTimeout(()=>{if($('cm').textContent===t('saved'))$('cm').textContent=''},2500);
 };
 // Setup
-function clearG(){edG=null;$('gn').value='';$('gm').textContent='';render()}
+let gOpen=false;
+const glab=g=>((g.b?g.b.trim()+' ':'')+g.n).trim();
+function clearG(){edG=null;gOpen=false;$('gn').value='';$('gb').value='';$('gm').textContent='';render()}
 $('gx').onclick=clearG;
+$('gth').onclick=()=>{if(gOpen||edG!==null)clearG();else{gOpen=true;$('gm').textContent='';render();setTimeout(()=>$('gb').focus(),50)}};
 $('ga').onclick=()=>{
  const n=$('gn').value.trim(),ty=$('gty').value||'grinder';if(!n){$('gm').textContent=t('need_name');return}
- if(edG===null)db.g.push({t:ty,n});
- else{const o=db.g[edG],f=GF[o.t];db.g[edG]={t:ty,n};if(f)db.r.forEach(r=>{if(r[f]===o.n)r[f]=ty===o.t?n:''})}
- edG=null;$('gn').value='';save();$('gm').textContent=t('saved');
+ const gb=$('gb').value.trim(),ng={t:ty,b:gb,n};
+ if(edG===null)db.g.push(ng);
+ else{const o=db.g[edG],f=GF[o.t],ol=glab(o);db.g[edG]=ng;if(f)db.r.forEach(r=>{if(r[f]===ol||r[f]===o.n)r[f]=ty===o.t?glab(ng):''})}
+ edG=null;gOpen=false;$('gn').value='';$('gb').value='';save();$('gm').textContent=t('saved');setTimeout(()=>{if($('gm').textContent===t('saved'))$('gm').textContent=''},2500);
 };
 // Recipe
 const num=v=>parseFloat(v);
@@ -478,17 +498,27 @@ function render(){
  roastUI();duckUI();
  $('ct').textContent=t(edC===null?'coffee_new':'coffee_edit');$('ca').textContent=t(edC===null?'add_coffee':'update');{const o=cOpen||edC!==null;$('cbody').hidden=!o;$('csec').classList.toggle('open',o)}
  $('cavl').textContent=t($('cav').checked?'avail':'unavail');
- $('gt').textContent=t(edG===null?'gear_new':'gear_edit');$('ga').textContent=t(edG===null?'add_gear':'update');$('gx').hidden=edG===null;
+ $('gt').textContent=t(edG===null?'gear_new':'gear_edit');$('ga').textContent=t(edG===null?'add_gear':'update');{const o=gOpen||edG!==null;$('gbody').hidden=!o;$('gsec').classList.toggle('open',o)}
  $('rt').textContent=t(edR===null?'recipe_new':'recipe_edit');$('ar').textContent=t(edR===null?'add_recipe':'update');$('an').hidden=edR===null;
  const ty=$('gty').value||'grinder';$('gty').replaceChildren(...GT.map(k=>new Option(t(k),k)));$('gty').value=ty;
- const names=k=>db.g.filter(x=>x.t===k).map(x=>x.n);
+ const names=k=>db.g.filter(x=>x.t===k).map(glab);
  fill($('rcof'),db.c.map(c=>c.n),t('pick_coffee'));
  fill($('rbr'),names('brewer'),t('pick_brewer'));fill($('rgr'),names('grinder'),t('pick_grinder'));
  drawPours();
  renderBrew();
  $('go').textContent=t(tick?'stop':'chrono');
- $('bl').replaceChildren(...db.b.map((b,i)=>{const c=card('',()=>{bi=i;show('brew')});const l=document.createElement('span');l.textContent=[new Date(b.d).toLocaleDateString('en-GB')+' · '+b.r,b.c,b.w+' g · '+mmss(b.s)].join('\n');const sc=document.createElement('b');sc.textContent=b.sc!=null?b.sc+'/10':'';c.classList.add('bc');c.append(l,sc);return c}));
- $('hist').replaceChildren(...db.h.map(x=>li(x)));$('vide').hidden=db.h.length+db.b.length>0;
+ {const opt=(id,list)=>{const el=$(id);el.replaceChildren(...list.map(([v,l])=>new Option(l,v)));if(!list.some(([v])=>v===(JF[id]||'')))JF[id]='';el.value=JF[id]||'';el.classList.toggle('on',!!JF[id])};
+  const u=a=>[...new Set(a.filter(Boolean))].sort((p,q)=>p.localeCompare(q)).map(v=>[v,v]);
+  opt('jdt',[['',t('j_anytime')],['1',t('j_today')],['7',t('j_7')],['30',t('j_30')],['365',t('j_365')]]);
+  opt('jco',[['',t('f_coffee')],...u(db.b.map(b=>b.c))]);opt('jre',[['',t('j_recipe')],...u(db.b.map(b=>b.r))]);
+  opt('jsc',[['',t('j_grade')],['9','9–10'],['7','7–8'],['5','5–6'],['0','0–4'],['n',t('j_unrated')]]);
+  const any=!!(JF.jdt||JF.jco||JF.jre||JF.jsc);$('jclr').hidden=!any;$('jbtn').classList.toggle('act',any);$('jflt').hidden=!jOpen;$('jbtn').classList.toggle('open',jOpen);
+  const today=new Date();today.setHours(0,0,0,0);
+  const okD=b=>{if(!JF.jdt)return true;const d=new Date(b.d);return JF.jdt==='1'?d>=today:Date.now()-d<JF.jdt*864e5};
+  const okS=b=>{const v=JF.jsc;if(!v)return true;if(v==='n')return b.sc==null;if(b.sc==null)return false;const lo=+v,hi=v==='0'?4:lo+1;return b.sc>=lo&&b.sc<=hi};
+  JB=db.b.map((b,i)=>[b,i]).filter(([b])=>okD(b)&&(!JF.jco||b.c===JF.jco)&&(!JF.jre||b.r===JF.jre)&&okS(b));}
+ $('bl').replaceChildren(...JB.map(([b,i])=>{const c=card('',()=>{bi=i;show('brew')});const l=document.createElement('span');l.textContent=[b.c||b.r,[b.r,new Date(b.d).toLocaleDateString('en-GB')].filter(Boolean).join(' · ')].join('\n');const sc=document.createElement('b');sc.textContent=b.sc!=null?b.sc+'/10':'';c.classList.add('bc');c.append(l,sc);return c}));
+ $('hist').replaceChildren(...db.h.map(x=>li(x)));$('vide').hidden=db.h.length+db.b.length>0;$('hist').hidden=!!(JF.jdt||JF.jco||JF.jre||JF.jsc);{const nf=$('jnone')||Object.assign(document.createElement('p'),{id:'jnone',className:'muted'});nf.textContent=t('j_none');$('bl').after(nf);nf.hidden=!(db.b.length&&!JB.length)}
 
  $('cl').replaceChildren(...db.c.map((c,i)=>{
   const L=document.createElement('li');L.className='ccard'+(c.av===false?' off':'');
@@ -496,7 +526,7 @@ function render(){
   const hd=document.createElement('div');hd.className='cc-h';
   const nm=document.createElement('b');nm.textContent=c.n;
   hd.append(nm);body.append(hd);
-  [[c.ro,c.or,c.rl,c.pr].filter(Boolean).join(' · '),[c.rd&&t('roast_date')+' '+c.rd,c.bs&&c.bs+' g'].filter(Boolean).join(' · ')].filter(Boolean).forEach(x=>{const d=document.createElement('div');d.className='cc-i';d.textContent=x;body.append(d)});
+  [[c.ro,c.or,c.pr,c.rl].filter(Boolean).join(' · ')].filter(Boolean).forEach(x=>{const d=document.createElement('div');d.className='cc-i';d.textContent=x;body.append(d)});
   {const fl=(c.fn||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(fl.length){const nb=document.createElement('div');nb.className='cc-n';fl.forEach(x=>{const ch=document.createElement('span');ch.textContent=x;nb.append(ch)});body.append(nb)}}
   const act=document.createElement('div');act.className='cc-a';
   const ed=ibtn('edit',t('edit'),()=>{
@@ -512,7 +542,15 @@ function render(){
   const idx=db.g.map((g,i)=>[g,i]).filter(([g])=>g.t===k);if(!idx.length)return[];
   const h=document.createElement('h3');h.textContent=t(k);
   const ul=document.createElement('ul');ul.className='rec';
-  ul.append(...idx.map(([g,i])=>li(g.n,btn(t('edit'),()=>{clearG();edG=i;$('gty').value=g.t;$('gn').value=g.n;render();scrollTo(0,0)}),btn(t('del'),e=>suppr(db.g,i,e.target,clearG)))));
+  ul.append(...idx.map(([g,i])=>{
+   const L=document.createElement('li');L.className='ccard gcard';const body=document.createElement('div');body.className='cc-b';
+   if(g.b){const br=document.createElement('div');br.className='gc-br';br.textContent=g.b;body.append(br)}
+   const nm=document.createElement('b');nm.className='gc-n';nm.textContent=g.n;body.append(nm);
+   const act=document.createElement('div');act.className='cc-a';
+   const ed=ibtn('edit',t('edit'),()=>{clearG();edG=i;$('gty').value=g.t;$('gb').value=g.b||'';$('gn').value=g.n;render();scrollTo(0,0)});
+   const dl=ibtn('del',t('del'),()=>{if(dl.dataset.c!=='1'){dl.dataset.c='1';dl.classList.add('sure');dl.innerHTML='';dl.textContent=t('confirm');setTimeout(()=>{if(dl.isConnected){dl.dataset.c='';dl.classList.remove('sure');dl.innerHTML=ICON.del}},3000);return}
+    db.g.splice(i,1);clearG();save()});
+   act.append(ed,dl);L.append(body,act);return L}));
   return[h,ul]}));
  $('gvide').hidden=db.g.length>0;
 
@@ -662,14 +700,16 @@ $('go').onclick=()=>tick?timerStop():timerStart();
 $('rz').onclick=timerReset;
 
 // Brewing: coffees -> recipes -> parameters -> assisted brew
-let rgk='',recFrom='recipes',view='coffees',bc=null,bri=null,bi=null,A=null,Aiv=null,ac=null,wl=null;
+let jOpen=false,JF={},JB=[],fOpen=false,FL={},rgk='',recFrom='recipes',view='coffees',bc=null,bri=null,bi=null,A=null,Aiv=null,ac=null,wl=null;
 function show(v){view=v;['coffees','avail','allrec','reccof','mybrews','recipes','recipe','assist','brew'].forEach(k=>$('v-'+k).hidden=k!==v);renderBrew();scrollTo(0,0)}
-$('back1').onclick=()=>show('avail');$('back4').onclick=$('back5').onclick=()=>show('coffees');$('n3').onclick=()=>show('avail');$('n4').onclick=()=>show('mybrews');
-$('back2').onclick=()=>show(recFrom);$('back6').onclick=()=>show('coffees');$('back7').onclick=()=>show('allrec');$('n5').onclick=()=>show('allrec');
+$('back1').onclick=()=>show('avail');$('back4').onclick=$('back5').onclick=()=>show('allrec');$('tobrews').onclick=()=>show('mybrews');$('bhome').onclick=$('jhome').onclick=()=>{location.hash='';show('allrec')};$('n3').onclick=()=>show('avail');$('n4').onclick=()=>show('mybrews');
+$('back2').onclick=()=>show(recFrom);$('back6').onclick=()=>{location.hash=''};['fco','fpr','fge','fnt'].forEach(id=>$(id).onchange=()=>{FL[id]=$(id).value;renderBrew()});$('fclr').onclick=()=>{FL={};renderBrew()};$('fbtn').onclick=()=>{fOpen=!fOpen;renderBrew()};$('jbtn').onclick=()=>{jOpen=!jOpen;render()};['jdt','jco','jre','jsc'].forEach(id=>$(id).onchange=()=>{JF[id]=$(id).value;render()});$('jclr').onclick=()=>{JF={};render()};$('back7').onclick=()=>show('allrec');$('n5').onclick=()=>show('allrec');
 $('back3').onclick=()=>show('mybrews');
 function card(text,fn){const b=document.createElement('button');b.className='card';b.textContent=text;b.onclick=fn;return b}
+const flv=c=>[...new Set(((c&&c.fn)||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()))];
+function chipsOn(el,list){if(list.length){const d=document.createElement('span');d.className='rchips';list.forEach(x=>{const ch=document.createElement('i');ch.textContent=x;d.append(ch)});el.append(d)}return el}
 function renderBrew(){
- $('back1').textContent=t('back_coffees');$('back4').textContent=$('back5').textContent=t('back_brewing');$('back2').textContent=t(recFrom==='allrec'?'back_myrec':recFrom==='reccof'?'back_coffee_pick':'back_recipes');$('back6').textContent=t('back_brewing');$('back7').textContent=t('back_myrec');
+ $('back1').textContent=t('back_coffees');$('back4').textContent=$('back5').textContent=t('back_myrec');$('back2').textContent=t(recFrom==='allrec'?'back_myrec':recFrom==='reccof'?'back_coffee_pick':'back_recipes');$('back6').textContent=t('home');$('back7').textContent=t('back_myrec');
  const av=db.c.filter(c=>c.av!==false);
  $('n3c').textContent=av.length+' '+(av.length===1?'coffee':'coffees');$('n4c').textContent=db.b.length+' '+(db.b.length===1?'brew':'brews');
  $('bcl').replaceChildren(...av.map(c=>{
@@ -679,16 +719,15 @@ function renderBrew(){
  $('rch').textContent=t('recipes_for',bc||'');
  const rs=db.r.map((x,i)=>[x,i]).filter(([x])=>x.c===bc);
  $('brl').replaceChildren(...rs.map(([x,i])=>card([x.n,[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')].filter(Boolean).join('\n'),()=>{bri=i;recFrom='recipes';show('recipe')})));
- {const grp=new Map();db.r.forEach((x,i)=>{const k=(x.n||'').trim().toLowerCase();if(!grp.has(k))grp.set(k,[]);grp.get(k).push([x,i])});
-  const gs=[...grp.values()].sort((a,b)=>(a[0][0].n||'').localeCompare(b[0][0].n||''));
-  const rng=(g,k)=>{const v=[...new Set(g.map(([y])=>num(y[k])).filter(z=>z>0))].sort((p,q)=>p-q);return !v.length?'':v.length===1?v[0]+' g':v[0]+'–'+v[v.length-1]+' g'};
-  $('arl').replaceChildren(...gs.map(g=>{const [x,i]=g[0];
-   const dz=[rng(g,'d'),rng(g,'e')].filter(Boolean).join(' / ');
-   const na=g.filter(([y])=>{const c=db.c.find(z=>z.n===y.c);return c&&c.av!==false}).length;
-   const txt=[x.n,dz,t(na===1?'n_cof1':'n_cof',na)].filter(Boolean).join('\n');
-   if(g.length===1)return card(txt,()=>{bri=i;bc=x.c;recFrom='allrec';show('recipe')});
-   return card(txt,()=>{rgk=(x.n||'').trim().toLowerCase();show('reccof')})}));
-  $('arv').hidden=db.r.length>0;$('n5c').textContent=gs.length+' '+(gs.length===1?'recipe':'recipes');
+ {
+  const avAll=db.r.map((x,i)=>[x,i,db.c.find(z=>z.n===x.c)]).filter(([x,i,c])=>c&&c.av!==false);
+  const uniq=a=>[...new Set(a.filter(Boolean))].sort((p,q)=>p.localeCompare(q));
+  const opts=(id,all,list)=>{const el=$(id);el.replaceChildren(new Option(t(all),''),...list.map(v=>new Option(v,v)));if(FL[id]&&!list.includes(FL[id]))FL[id]='';el.value=FL[id]||'';el.classList.toggle('on',!!FL[id])};
+  opts('fco','f_coffee',uniq(avAll.map(([x])=>x.c)));opts('fpr','f_process',uniq(avAll.map(([x,i,c])=>c.pr)));opts('fge','f_gear',uniq(avAll.flatMap(([x])=>[x.br,x.gr])));opts('fnt','f_notes',uniq(avAll.flatMap(([x,i,c])=>flv(c))));
+  $('fclr').hidden=!(FL.fco||FL.fpr||FL.fge||FL.fnt);$('fbtn').classList.toggle('act',!!(FL.fco||FL.fpr||FL.fge||FL.fnt));$('flt').hidden=!fOpen;$('fbtn').classList.toggle('open',fOpen);
+  const avr=avAll.filter(([x,i,c])=>(!FL.fco||x.c===FL.fco)&&(!FL.fpr||c.pr===FL.fpr)&&(!FL.fge||x.br===FL.fge||x.gr===FL.fge)&&(!FL.fnt||flv(c).includes(FL.fnt))).sort((a,b)=>(a[0].n||'').localeCompare(b[0].n||'')||(a[0].c||'').localeCompare(b[0].c||''));
+  $('arl').replaceChildren(...avr.map(([x,i,c])=>chipsOn(card([x.n,[c.ro,x.c,c.or,c.pr].filter(Boolean).join(' · '),[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / '),[x.br,x.gr].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),()=>{bri=i;bc=x.c;recFrom='allrec';show('recipe')}),flv(c))));
+  $('arv').hidden=avr.length>0;$('arv').textContent=t(avAll.length?'f_none':'no_recipes_all');$('n5c').textContent=avr.length+' '+(avr.length===1?'recipe':'recipes');
   let rg=db.r.map((x,i)=>[x,i]).filter(([x])=>(x.n||'').trim().toLowerCase()===rgk);
   {const av=rg.filter(([x])=>{const c=db.c.find(z=>z.n===x.c);return c&&c.av!==false});if(av.length)rg=av}
   $('rcfh').textContent=rg.length?rg[0][0].n:'';
@@ -843,6 +882,7 @@ function chart(b){
  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',out);
  box.append(svg,tip);
 }
+
 
 function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function baristaSay(b){
