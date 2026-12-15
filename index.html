@@ -31,18 +31,51 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
 .sw.neutral .trk{background:#8a948c}.sw.neutral input:checked+.trk{background:var(--accent)}
 .pb{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px}.pt{font-weight:600;margin-bottom:6px}
 .stepper{align-items:center;margin:8px 0}.stepper b{text-align:center;flex:0 0 32px}.stepper button{flex:0 0 44px}
+
+.back{margin-bottom:8px}
+.card{display:block;width:100%;text-align:left;margin-bottom:8px;white-space:pre-line;padding:14px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pg small{display:block;opacity:.7;font-size:13px}.pg b{font-size:20px}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.bar button{width:100%;padding:16px;font-size:18px}
+#v-recipe{padding-bottom:96px}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.as-t{font-size:22px;font-weight:700}.as-w{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}
+.steps{padding-left:20px;margin:0}.steps li{margin-bottom:6px}.steps .past{opacity:.5;text-decoration:line-through}.steps .now{font-weight:700;color:var(--accent)}
 </style></head><body>
 <nav class="row"><button class="tab" id="n1" data-i="brewing"></button><button class="tab" id="n2" data-i="editing"></button></nav>
 
 <main id="p1">
  <div class="lcd"><b id="w">--.- g</b><div id="t">0:00</div><div id="f">0.0 g/s</div><div id="s"></div></div>
  <div class="row" style="margin-top:8px"><button class="main" id="co" data-i="connect"></button><button id="ta" data-i="tare"></button><button id="go"></button><button id="rz" data-i="zero"></button></div>
- <section><h2 data-i="brew_h"></h2><select id="sel"></select><p id="detail"></p><p id="reste" class="muted"></p>
- <button class="main" id="log" data-i="log_btn"></button></section>
- <section><h2 data-i="log_h"></h2><ul id="hist"></ul><p id="vide" class="muted" data-i="log_empty"></p></section>
- <details style="margin-top:12px"><summary class="muted" data-i="diag"></summary>
-  <pre id="dbg" style="white-space:pre-wrap;font-size:12px"></pre>
-  <pre id="raw" style="white-space:pre-wrap;font-size:11px;word-break:break-all"></pre></details>
+
+ <div id="v-coffees">
+  <section><h2 data-i="avail_coffees"></h2><div id="bcl"></div><p id="bcv" class="muted" data-i="no_avail"></p></section>
+  <section><h2 data-i="log_h"></h2><ul id="hist"></ul><p id="vide" class="muted" data-i="log_empty"></p></section>
+  <details style="margin-top:12px"><summary class="muted" data-i="diag"></summary>
+   <pre id="dbg" style="white-space:pre-wrap;font-size:12px"></pre>
+   <pre id="seen" style="white-space:pre-wrap;font-size:12px"></pre>
+   <pre id="raw" style="white-space:pre-wrap;font-size:11px;word-break:break-all"></pre></details>
+ </div>
+
+ <div id="v-recipes" hidden>
+  <button class="back" id="back1"></button>
+  <section><h2 id="rch"></h2><div id="brl"></div><p id="brv" class="muted" data-i="no_recipes_coffee"></p></section>
+ </div>
+
+ <div id="v-recipe" hidden>
+  <button class="back" id="back2"></button>
+  <section><h2 id="rph"></h2><div class="pg" id="params"></div><p id="plan" class="muted"></p></section>
+  <div class="bar" id="bar"><button class="main" id="start" data-i="start"></button></div>
+ </div>
+
+ <div id="v-assist" hidden>
+  <section><div class="as-t" id="as-t"></div><div class="muted" id="as-s"></div>
+   <div class="prog"><i id="as-b"></i></div>
+   <div class="row"><div><small class="muted" data-i="as_weight"></small><div class="as-w" id="as-w"></div></div><div><small class="muted" data-i="as_flow"></small><div class="as-w" id="as-f"></div></div></div>
+   <p id="as-h"></p></section>
+  <section><h2 data-i="plan_h"></h2><ol class="steps" id="as-l"></ol></section>
+  <div class="row"><button class="main" id="as-ok" data-i="finish"></button><button id="as-no" data-i="cancel"></button></div>
+ </div>
 </main>
 
 <main id="p2" hidden>
@@ -103,7 +136,13 @@ edit:'Edit',del:'Delete',confirm:'Confirm?',need_coffee:'Select a coffee first (
 water_prog:'Water: {0} / {1} g',save_fail:'Could not save in this browser',
 nobt:'This browser does not support Bluetooth',disc:'Scale not connected',connecting:'Connecting…',connected:'Connected to {0}',disconnected:'Scale disconnected (step: {0})',fail:'Failed at step “{0}”: {1}',
 step_choose:'choosing the device',step_all:'choosing the device (full list)',step_connect:'connecting to {0}',step_services:'reading services',step_notif:'enabling notifications',step_ident:'identifying',
-no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale'};
+no_scale:'no scale chosen or found',not_rec:'scale not recognised',the_scale:'the scale',
+avail_coffees:'Available coffees',no_avail:'No coffee available. Add one, or switch it to available, in Editing → Coffee.',
+back_coffees:'‹ Coffees',back_recipes:'‹ Recipes',recipes_for:'Recipes for {0}',no_recipes_coffee:'No recipe for this coffee yet. Create one in Editing → Recipe.',n_recipes:'{0} recipe(s)',
+start:'Start brew',p_coffee:'Coffee',p_brewer:'Brewer',p_grinder:'Grinder',p_grind:'Grind size',p_dose:'Coffee dose',p_water:'Water dose',p_temp:'Temperature',p_ratio:'Ratio',
+as_weight:'Weight',as_flow:'Flow (g/s)',plan_h:'Brew plan',finish:'Finish and save',types:'Message types seen:',
+as_next:'Next: {0} in {1} s',as_next_w:'Next: {0} when the scale reaches {1} g',as_pour:'{0}: pour to {1} g',as_last:'Last step',
+as_slow:'Slow down',as_fast:'Pour faster',as_good:'Flow on target',as_over:'Over the target',as_done:'Done. Enjoy your coffee!'};
 const t=(k,...a)=>{let s=T[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
 
 const E=()=>({w:'',f:'',s:''});
@@ -129,7 +168,7 @@ function page(n){
  $('n1').classList.toggle('on',n===1);$('n2').classList.toggle('on',n===2);
  ['coffee','setup','recipe'].forEach(k=>{$('s-'+k).hidden=sub!==k;$('e-'+k).classList.toggle('on',sub===k)});
 }
-const route=()=>page(location.hash==='#editing'?2:1);
+const route=()=>{const e=location.hash==='#editing';if(!e&&view!=='assist')show('coffees');page(e?2:1)};
 $('n1').onclick=()=>{location.hash='brewing'};
 $('n2').onclick=()=>{location.hash='editing'};
 ['coffee','setup','recipe'].forEach(k=>$('e-'+k).onclick=()=>{sub=k;route()});
@@ -219,8 +258,7 @@ function render(){
  fill($('rcof'),db.c.map(c=>c.n),t('pick_coffee'));
  fill($('rbr'),names('brewer'),t('pick_brewer'));fill($('rgr'),names('grinder'),t('pick_grinder'));
  drawPours();
- opts($('sel'),db.r.map(r=>r.n+' ('+r.c+')'),t('no_recipe'));
- const r=db.r[$('sel').value];$('detail').textContent=r?detail(r):'';reste();
+ renderBrew();
  $('go').textContent=t(tick?'stop':'chrono');
  $('hist').replaceChildren(...db.h.map(x=>li(x)));$('vide').hidden=db.h.length>0;
 
@@ -246,8 +284,6 @@ function render(){
   btn(t('edit'),()=>{clearR();edR=i;loadRecipe(x);edR=i;render();scrollTo(0,0)}),btn(t('del'),e=>suppr(db.r,i,e.target,clearR)))));
  $('rvide').hidden=db.r.length>0;
 }
-function reste(){const r=db.r[$('sel').value];$('reste').textContent=r&&r.e?t('water_prog',poids.toFixed(0),r.e):''}
-$('sel').onchange=render;
 function applyText(){
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
@@ -255,11 +291,9 @@ function applyText(){
 }
 
 // Scale
-let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve(),jr=[],fl=[],etape=['step_choose'],stat=()=>t('disc');
+let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve(),jr=[],fl=[],seen=new Set(),flowNow=0,etape=['step_choose'],stat=()=>t('disc');
 const setStat=f=>{stat=f;$('s').textContent=f()};
 const heure=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-$('log').onclick=()=>{const r=db.r[$('sel').value];if(!r)return;
- db.h.unshift(`${new Date().toLocaleDateString('en-GB')}: ${r.n}, ${r.c}, ${poids.toFixed(1)} g, ${heure()}`);save()};
 
 // Acaia protocol: EF DD, type, data, 2 checksum bytes
 function send(type,data){
@@ -267,6 +301,13 @@ function send(type,data){
  let a=0,b=0;data.forEach((v,i)=>i%2?b+=v:a+=v);
  const msg=new Uint8Array([0xef,0xdd,type,...data,a&255,b&255]);
  file=file.then(()=>ch.properties.writeWithoutResponse?ch.writeValueWithoutResponse(msg):ch.writeValue(msg)).catch(()=>{});
+}
+// Flow rate: least-squares slope of the weight over the last 1.5 s
+function slope(a){
+ if(a.length<3||a[a.length-1][0]-a[0][0]<500)return 0;
+ const n=a.length,mt=a.reduce((x,p)=>x+p[0],0)/n,mw=a.reduce((x,p)=>x+p[1],0)/n;
+ let c=0,v=0;a.forEach(p=>{c+=(p[0]-mt)*(p[1]-mw);v+=(p[0]-mt)**2});
+ return v>0?Math.min(20,Math.max(0,c/v*1000)):0;
 }
 function recu(e){
  const oct=new Uint8Array(e.target.value.buffer);
@@ -277,13 +318,13 @@ function recu(e){
   if(buf[0]!==0xef||buf[1]!==0xdd){buf.shift();continue}
   const len=buf[3]+5;if(buf.length<len)return;
   const m=buf.splice(0,len);
+  const ty=m[2]===12?'12/'+m[4]:String(m[2]);
+  if(!seen.has(ty)){seen.add(ty);$('seen').textContent=t('types')+' '+[...seen].join('  ')}
   if(m[2]===12&&m[4]===5){
    let v=(m[5]|m[6]<<8|m[7]<<16)/10**m[9];if(m[10]&2)v=-v;
    poids=v;$('w').textContent=v.toFixed(1)+' g';
-   const now=Date.now();fl.push([now,v]);while(fl.length&&now-fl[0][0]>2000)fl.shift();
-   const dt=(now-fl[0][0])/1000;
-   $('f').textContent=(dt>=0.5?Math.max(0,(v-fl[0][1])/dt):0).toFixed(1)+' g/s';
-   reste();
+   const now=Date.now();fl.push([now,v]);while(fl.length&&now-fl[0][0]>1500)fl.shift();
+   flowNow=slope(fl);$('f').textContent=flowNow.toFixed(1)+' g/s';
   }
  }
 }
@@ -335,7 +376,97 @@ async function connecter(){
 }
 $('co').onclick=connecter;
 $('ta').onclick=()=>{fl=[];send(4,[0])};
-$('go').onclick=()=>{if(tick){clearInterval(tick);tick=null;send(13,[0,2]);$('go').textContent=t('chrono');return}send(13,[0,0]);$('go').textContent=t('stop');tick=setInterval(()=>{sec++;$('t').textContent=heure()},1000)};
-$('rz').onclick=()=>{clearInterval(tick);tick=null;sec=0;$('t').textContent=heure();$('go').textContent=t('chrono');send(13,[0,2]);send(13,[0,1])};
+function timerStart(){if(tick)return;send(13,[0,0]);$('go').textContent=t('stop');tick=setInterval(()=>{sec++;$('t').textContent=heure()},1000)}
+function timerStop(){if(!tick)return;clearInterval(tick);tick=null;send(13,[0,2]);$('go').textContent=t('chrono')}
+function timerReset(){clearInterval(tick);tick=null;sec=0;$('t').textContent=heure();$('go').textContent=t('chrono');send(13,[0,2]);send(13,[0,1])}
+$('go').onclick=()=>tick?timerStop():timerStart();
+$('rz').onclick=timerReset;
+
+// Brewing: coffees -> recipes -> parameters -> assisted brew
+let view='coffees',bc=null,bri=null,A=null,Aiv=null,ac=null,wl=null;
+function show(v){view=v;['coffees','recipes','recipe','assist'].forEach(k=>$('v-'+k).hidden=k!==v);renderBrew();scrollTo(0,0)}
+$('back1').onclick=()=>show('coffees');
+$('back2').onclick=()=>show('recipes');
+function card(text,fn){const b=document.createElement('button');b.className='card';b.textContent=text;b.onclick=fn;return b}
+function renderBrew(){
+ $('back1').textContent=t('back_coffees');$('back2').textContent=t('back_recipes');
+ const av=db.c.filter(c=>c.av!==false);
+ $('bcl').replaceChildren(...av.map(c=>{
+  const n=db.r.filter(x=>x.c===c.n).length;
+  return card([c.n,[c.ro,c.or,c.rl].filter(Boolean).join(' · '),t('n_recipes',n)].filter(Boolean).join('\n'),()=>{bc=c.n;show('recipes')})}));
+ $('bcv').hidden=av.length>0;
+ $('rch').textContent=t('recipes_for',bc||'');
+ const rs=db.r.map((x,i)=>[x,i]).filter(([x])=>x.c===bc);
+ $('brl').replaceChildren(...rs.map(([x,i])=>card([x.n,[x.d&&x.d+' g',x.e&&x.e+' g'].filter(Boolean).join(' / ')].filter(Boolean).join('\n'),()=>{bri=i;show('recipe')})));
+ $('brv').hidden=rs.length>0;
+ const r=db.r[bri];
+ $('rph').textContent=r?r.n:'';
+ const ratio=r&&num(r.d)>0&&num(r.e)>0?'1:'+(+(r.e/r.d).toFixed(1)):'';
+ const rows=r?[['p_coffee',r.c],['p_brewer',r.br],['p_grinder',r.gr],['p_grind',r.gs],['p_dose',r.d&&r.d+' g'],['p_water',r.e&&r.e+' g'],['p_temp',r.tp&&r.tp+' °C'],['p_ratio',ratio]]:[];
+ $('params').replaceChildren(...rows.map(([k,v])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=t(k);b.textContent=v||'–';d.append(sm,b);return d}));
+ $('plan').textContent=r?[r.bl&&r.bl.on?pl(t('bloom'),r.bl):'',...(r.p||[]).map((o,i)=>pl(t('pour_n',i+1),o))].filter(Boolean).join('\n'):'';
+ $('bar').hidden=view!=='recipe';
+}
+function steps(r){
+ const out=[];if(r.bl&&r.bl.on)out.push({n:t('bloom'),w:r.bl.w,f:r.bl.f,s:r.bl.s});
+ (r.p||[]).forEach((o,i)=>out.push({n:t('pour_n',i+1),w:o.w,f:o.f,s:o.s}));
+ if(!out.length&&num(r.e)>0)out.push({n:t('brew_h'),w:r.e,f:'',s:'0'});
+ return out;
+}
+function beep(n){
+ if(!ac)return;let k=0;
+ const b=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}if(++k<n)setTimeout(b,250)};
+ b();
+}
+function startBrew(){
+ const r=db.r[bri];if(!r)return;
+ const st=steps(r);let c=0;const cum=st.map(o=>c+=num(o.w)||0);
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}
+ timerReset();send(4,[0]);fl=[];timerStart();
+ A={r,st,cum,idx:-1,t0:Date.now(),done:false};
+ $('as-l').replaceChildren(...st.map(o=>{const l=document.createElement('li');l.textContent=pl(o.n,o)||o.n;return l}));
+ A.lis=[...$('as-l').children];
+ show('assist');clearInterval(Aiv);Aiv=setInterval(assistTick,250);beep(1);assistTick();
+}
+$('start').onclick=startBrew;
+function assistTick(){
+ if(!A)return;
+ const el=(Date.now()-A.t0)/1000,st=A.st,cum=A.cum,last=st.length-1;
+ while(A.idx<last){
+  const j=A.idx+1,o=st[j],timed=o.s!==''&&o.s!=null;
+  if(!(timed?el>=num(o.s):(j===0||poids>=cum[j-1]-2)))break;
+  A.idx=j;beep(1);
+ }
+ const cur=A.idx>=0?st[A.idx]:null,nx=st[A.idx+1];
+ const tgt=cur?cum[A.idx]:0,final=cum[last]||0;
+ const done=A.idx===last&&final>0&&poids>=final-1;
+ const nextTxt=o=>o.s!==''&&o.s!=null?t('as_next',o.n,Math.max(0,Math.ceil(num(o.s)-el))):t('as_next_w',o.n,+(cum[st.indexOf(o)-1]||0).toFixed(1));
+ let title,sub='';
+ if(done){title=t('as_done');if(!A.done){A.done=true;beep(3)}}
+ else if(!cur){title=nx?nextTxt(nx):t('brew_h')}
+ else{title=tgt>0?t('as_pour',cur.n,+tgt.toFixed(1)):cur.n;sub=nx?nextTxt(nx):t('as_last')}
+ $('as-t').textContent=title;$('as-s').textContent=sub;
+ $('as-b').style.width=(final>0?Math.min(100,Math.max(0,poids/final*100)):0)+'%';
+ $('as-w').textContent=poids.toFixed(1)+' g';
+ const ft=cur?num(cur.f):0;
+ $('as-f').textContent=flowNow.toFixed(1)+(ft>0?' / '+ft:'');
+ let hint='';
+ if(cur&&!done){
+  if(tgt>0&&poids>tgt+2)hint=t('as_over');
+  else if(ft>0&&flowNow>0.3){const q=flowNow/ft;hint=t(q>1.25?'as_slow':q<0.75?'as_fast':'as_good')}
+ }
+ $('as-h').textContent=hint;
+ A.lis.forEach((l,i)=>{l.className=i<A.idx?'past':i===A.idx?'now':''});
+}
+function endBrew(saveIt){
+ clearInterval(Aiv);Aiv=null;timerStop();
+ try{wl&&wl.release();wl=null}catch(e){}
+ if(saveIt&&A){db.h.unshift(`${new Date().toLocaleDateString('en-GB')}: ${A.r.n}, ${A.r.c}, ${poids.toFixed(1)} g, ${heure()}`);save()}
+ A=null;show(saveIt?'coffees':'recipe');
+}
+$('as-ok').onclick=()=>endBrew(true);
+$('as-no').onclick=()=>endBrew(false);
+
 applyText();route();
 </script></body></html>
