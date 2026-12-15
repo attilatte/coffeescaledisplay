@@ -105,7 +105,6 @@ li{margin-bottom:10px}p{white-space:pre-line;margin:6px 0}
   <button class="back" id="back3"></button>
   <section><h2 id="bh"></h2><p id="bsum" class="muted"></p>
    <div class="ch" id="bch"></div>
-   <details><summary class="muted" data-i="table"></summary><div class="tw"><table id="btab"></table></div></details>
   </section>
   <section><h2 data-i="rate_h"></h2>
    <div class="lb" data-i="score"></div><div class="sc" id="bscore"></div>
@@ -382,7 +381,8 @@ function showW(v){
 const wt=(m,i)=>{let v=(m[i]|m[i+1]<<8|m[i+2]<<16)/10**m[i+4];if(m[i+5]&2)v=-v;return v};
 function recu(e){
  const oct=new Uint8Array(e.target.value.buffer);
- buf.push(...oct);if(buf.length>512)buf=[];
+ const k=e.target.uuid;let buf=bufs[k]||(bufs[k]=[]);
+ buf.push(...oct);if(buf.length>512)buf.length=0;
  while(buf.length>3){
   if(buf[0]!==0xef||buf[1]!==0xdd){buf.shift();continue}
   const len=buf[3]+5;
@@ -398,14 +398,15 @@ function recu(e){
  }
 }
 // Connection: keep one device, reconnect by itself, and re-ask for weights if they stop
-let dev=null,lire=null,lastW=0,wake=0,retry=0,manual=false;
+let bufs={},notifs=[],dev=null,lire=null,lastW=0,wake=0,retry=0,manual=false;
 async function setup(){
- setStat(()=>t('connecting'));buf=[];ch=null;
+ setStat(()=>t('connecting'));bufs={};ch=null;
  etape=['step_connect',dev.name||t('the_scale')];
  const gatt=await dev.gatt.connect();
  etape=['step_services'];
- let rd,wr,liste='';
+ let rd,wr,liste='';const tous=[];
  for(const sv of await gatt.getPrimaryServices())for(const c of await sv.getCharacteristics()){
+  if(c.properties.notify||c.properties.indicate)tous.push(c);
   const p=Object.keys(c.properties).filter(k=>c.properties[k]).join(',');
   liste+=sv.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+' : '+p+'\n';
   if(c.uuid.startsWith('00002a80'))rd=wr=c;
@@ -416,10 +417,11 @@ async function setup(){
  }
  if(!rd||!wr)throw new Error(t('not_rec'));
  etape=['step_notif'];
- // listen to the scale's data channel only, and only once (two listeners mix bytes and break the weight)
- if(lire)lire.removeEventListener('characteristicvaluechanged',recu);
- rd.removeEventListener('characteristicvaluechanged',recu);
- await rd.startNotifications();rd.addEventListener('characteristicvaluechanged',recu);lire=rd;
+ // listen on every notifying channel (scales differ in which one carries the weight),
+ // each with its own byte buffer so channels never mix, and never twice on the same one
+ notifs.forEach(c=>c.removeEventListener('characteristicvaluechanged',recu));notifs=[];
+ for(const c of tous){try{c.removeEventListener('characteristicvaluechanged',recu);await c.startNotifications();c.addEventListener('characteristicvaluechanged',recu);notifs.push(c)}catch(x){}}
+ lire=rd;
  ch=wr;file=Promise.resolve();
  etape=['step_ident'];
  await hello();
@@ -624,11 +626,6 @@ function chart(b){
  const out=()=>{tip.hidden=true;marks.forEach(([xh,dot])=>{xh.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')})};
  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',out);
  box.append(svg,tip);
- // table, one row every 5 s
- const rows=d.filter((p,j)=>j===d.length-1||Math.round(p[0]*2)%10===0);
- const tr=c=>{const r=document.createElement('tr');c.forEach((v,j)=>{const x=document.createElement(j<0?'th':'td');x.textContent=v;r.append(x)});return r};
- const h=document.createElement('tr');[t('ch_t'),t('ch_w'),t('ch_f')].forEach(v=>{const x=document.createElement('th');x.textContent=v;h.append(x)});
- $('btab').replaceChildren(h,...rows.map(p=>tr([mmss(p[0]),p[1].toFixed(1),p[2].toFixed(1)])));
 }
 function renderBrewDetail(){
  const b=db.b[bi];if(!b)return;
