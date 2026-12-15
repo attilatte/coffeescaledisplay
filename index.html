@@ -166,6 +166,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .note .bc{align-items:flex-start}.note .bc b{line-height:1.5}
 .ccard .ib-dup{color:var(--green)}.rcard .ib{min-height:44px}
 .ystat{margin:8px 0 0;font-size:15px;opacity:.75}.ystat.on{color:var(--green);opacity:1}.ystat.bad{color:#e0766b;opacity:1}#ybody{margin-top:10px}#ybody .lb input{display:block;width:100%;margin-top:4px}#ybody .row{margin-top:10px}
+.gbtn{width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#1b1b1b;border:1px solid #333;color:var(--ink)}.gbtn svg{width:24px;height:24px}#p2 .topbar{margin-bottom:10px}.gbtn.on{background:var(--purple);color:#000;border-color:var(--purple)}
 </style></head><body>
 <main id="p0">
  <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div></div>
@@ -236,7 +237,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 </main>
 
 <main id="p2" hidden>
- <button class="back" id="home2"></button>
+ <div class="topbar"><button class="back" id="home2"></button><button class="gbtn" id="e-settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
  <nav class="row"><button class="tab" id="e-coffee" data-i="sub_coffee"></button><button class="tab" id="e-setup" data-i="sub_setup"></button><button class="tab" id="e-recipe" data-i="sub_recipe"></button></nav>
 
  <div id="s-coffee">
@@ -259,9 +260,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
   <label class="lb"><span data-i="gear_type"></span><select id="gty"></select></label><input id="gb" data-p="gear_brand"><input id="gn" data-p="gear_name">
   <div class="row"><button class="main" id="ga"></button><button id="gx" data-i="cancel"></button></div></div><p id="gm" class="muted"></p></section>
   <section><h2 data-i="my_gear"></h2><div id="gl"></div><p id="gvide" class="muted" data-i="no_gear"></p></section>
-  <section class="fold" id="ysec"><button type="button" class="fh" id="yth"><h2 data-i="sync_h"></h2><span class="fi" aria-hidden="true"></span></button>
+
+ </div>
+
+ <div id="s-settings" hidden>
+  <section id="ysec"><h2 data-i="sync_h"></h2>
    <p class="ystat" id="ystat"></p>
-   <div id="ybody" hidden>
+   <div id="ybody">
     <p class="muted" data-i="sync_help"></p>
     <label class="lb"><span data-i="sync_url"></span><input id="yu" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label class="lb"><span data-i="sync_key"></span><input id="yk" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
@@ -271,7 +276,6 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
     <p class="muted" id="ymsg"></p>
    </div></section>
  </div>
-
  <div id="s-recipe" hidden>
   <section class="fold" id="rsec"><button type="button" class="fh" id="rth"><h2 id="rt"></h2><span class="fi" aria-hidden="true"></span></button><div id="rbody">
   <input id="rn" data-p="recipe_name">
@@ -401,13 +405,13 @@ function suppr(arr,i,b,after){
 function page(n){
  $('p0').hidden=n!==0;$('p1').hidden=n!==1;$('p2').hidden=n!==2;
  $('home1').textContent=$('home2').textContent=t('home');
- ['coffee','setup','recipe'].forEach(k=>{$('s-'+k).hidden=sub!==k;$('e-'+k).classList.toggle('on',sub===k)});
+ ['coffee','setup','recipe','settings'].forEach(k=>{$('s-'+k).hidden=sub!==k;$('e-'+k).classList.toggle('on',sub===k)});
 }
 const route=()=>{const h=location.hash,n=h==='#editing'?2:h==='#brewing'?1:0;if(n===1&&view!=='assist'&&view!=='brew')show('allrec');page(n);scrollTo(0,0)};
 $('n1').onclick=()=>{location.hash='brewing'};
 $('n2').onclick=()=>{location.hash='editing'};
 $('home1').onclick=$('home2').onclick=()=>{location.hash=''};
-['coffee','setup','recipe'].forEach(k=>$('e-'+k).onclick=()=>{sub=k;route()});
+['coffee','setup','recipe'].forEach(k=>$('e-'+k).onclick=()=>{sub=k;route()});$('e-settings').onclick=()=>{sub=sub==='settings'?'coffee':'settings';if(sub==='settings'&&ycfg){$('yu').value=ycfg.u;$('yk').value=ycfg.k;$('yc').value=ycfg.c}route()};
 onhashchange=route;
 
 // Coffee
@@ -1002,7 +1006,7 @@ applyText();route();
 
 // Shared sync: wiring
 let yOpen=false;
-$('yth').onclick=()=>{yOpen=!yOpen;$('ybody').hidden=!yOpen;$('ysec').classList.toggle('open',yOpen);if(yOpen&&ycfg){$('yu').value=ycfg.u;$('yk').value=ycfg.k;$('yc').value=ycfg.c}};
+
 $('ynew').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);$('yc').value=[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)};
 $('ygo').onclick=async()=>{const u=$('yu').value.trim(),k=$('yk').value.trim(),c=$('yc').value.trim();
  if(!u||!k||!c){$('ymsg').textContent=t('sync_need');return}if(c.length<16){$('ymsg').textContent=t('sync_short');return}
