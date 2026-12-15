@@ -767,7 +767,7 @@ function timerStart(fs){if(tick)return;if(!fs)send(13,[0,0]);$('go').textContent
 function timerStop(fs){if(!tick)return;clearInterval(tick);tick=null;if(!fs){appStop=Date.now();send(13,[0,2])}$('go').textContent=t('chrono')}
 function timerReset(fs){clearInterval(tick);tick=null;sec=0;lastST=null;setSeg('t',heure());$('go').textContent=t('chrono');if(!fs){send(13,[0,2]);send(13,[0,1])}}
 $('go').onclick=()=>tick?timerStop():timerStart();
-$('rz').onclick=timerReset;
+$('rz').onclick=()=>timerReset();
 
 // Brewing: coffees -> recipes -> parameters -> assisted brew
 let jOpen=false,JF={},JB=[],fOpen=false,FL={},rgk='',recFrom='recipes',view='coffees',bc=null,bri=null,bi=null,A=null,Aiv=null,ac=null,wl=null;
@@ -892,12 +892,12 @@ function assistTick(){
  if(A.ph==='count'){
   const n=Math.max(1,Math.ceil((A.cd-now)/1000));
   title=A.idx<0?t('as_get'):cs.n;
-  if(A.cd-now>3000){big=poids.toFixed(1);tg=st[A.idx]&&cum[A.idx]>0?t('as_target',+cum[A.idx].toFixed(1)):'';sub=t('as_wait',cs.n,mmss((A.cd-now)/1000));title=st[A.idx].n;if(A.hit){hint=t('as_hit');hc='wait'}}
+  if(A.cd-now>3000){big=poids.toFixed(1);tg=st[A.idx]&&cum[A.idx]>0?t('as_target',+cum[A.idx].toFixed(1)):'';sub=t('as_wait',cs.n,mmss((A.cd-now)/1000));title=st[A.idx].n;if(A.hit){hint=t('as_hit')+' '+mmss((A.cd-now)/1000);hc='wait'}}
   else{big=String(n);tg=tgt>0?t('as_pour_to',+tgt.toFixed(1)):'';sub=t('as_stepof',ci+1,st.length)}
  }else if(A.ph==='pour'){
   const nx=st[ci+1];title=cs.n;sub=nx&&timed(nx)?t('as_wait',nx.n,mmss(num(nx.s)-el)):t('as_stepof',ci+1,st.length);big=poids.toFixed(1);tg=tgt>0?t('as_target',+tgt.toFixed(1)):'';
   const ft=num(cs.f);
-  if(A.hit){hint=t('as_hit');hc='wait'}
+  if(A.hit){hint=t('as_hit')+(nx&&timed(nx)?' '+mmss(Math.max(0,num(nx.s)-el)):'');hc='wait'}
   else if(A.stop){hint=t('as_stop');hc='fast'}
   else if(tgt>0&&poids>tgt+2){hint=t('as_over');hc='fast'}
   else if(ft>0&&flowNow>0.3){const q=flowNow/ft;hint=t(q>1.2?'as_slow':q<0.8?'as_fast':'as_good');hc=q>1.2?'fast':q<0.8?'slow':'ok'}
