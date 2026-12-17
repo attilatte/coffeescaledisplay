@@ -12,6 +12,7 @@ body{margin:0 auto;max-width:480px;padding:16px;background:var(--bg);color:var(-
 .lr{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border-top:1px solid #262626;padding-top:12px}.lr div+div{border-left:1px solid #262626}
 .lr small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
 .scn{display:flex;align-items:center;gap:10px;margin:4px 4px 12px}.scn b{display:block;font-size:18px}.scn small{display:block;font-size:13px;opacity:.7}.scn small:empty{display:none}
+.bat{margin-left:auto;display:flex;align-items:center;gap:2px}.bat[hidden]{display:none}.bat .bb{position:relative;width:44px;height:22px;border:2px solid #8a948c;border-radius:7px;padding:2px;box-sizing:border-box}.bat .bf{height:100%;border-radius:3px;background:var(--green)}.bat .bn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}.bat .bk{width:3px;height:8px;border-radius:0 2px 2px 0;background:#8a948c}.bat.mid .bf{background:#d9822b}.bat.low .bf{background:#c0392b}.bat.low .bb{border-color:#c0392b}.bat.low .bk{background:#c0392b}
 .led{width:12px;height:12px;border-radius:50%;background:#8a948c;flex:none}.led.on{background:var(--green);box-shadow:0 0 0 4px rgba(103,187,136,.25)}
 .ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.ctl button{padding:14px 4px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.tiles .wide{grid-column:1/-1}#n5{background:var(--purple)}#n4.wide{background:#1b1b1b;color:var(--ink);border:1px solid #333;padding:22px 12px}
@@ -169,7 +170,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .gbtn{width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#1b1b1b;border:1px solid #333;color:var(--ink)}.gbtn svg{width:24px;height:24px}#p2 .topbar{margin-bottom:10px}.gbtn.on{background:var(--purple);color:#000;border-color:var(--purple)}
 </style></head><body>
 <main id="p0">
- <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div></div>
+ <div class="scn"><span class="led" id="led"></span><div><b id="sn"></b><small id="s"></small></div><div class="bat" id="bat" hidden aria-label="Battery"><div class="bb"><div class="bf" id="batf"></div><span class="bn" id="batn"></span></div><span class="bk"></span></div></div>
  <div class="lcd"><b><span class="seg" id="w">--.-</span><span class="u">g</span></b>
   <div class="lr"><div><small data-i="time"></small><b class="seg" id="t">0:00</b></div><div><small data-i="flow"></small><b><span class="seg" id="f">0.0</span><span class="u" style="font-size:.6em">g/s</span></b></div></div></div>
  <div class="ctl"><button class="main" id="co" data-i="connect"></button><button id="ta" data-i="tare"></button><button id="go"></button><button id="rz" data-i="zero"></button></div>
@@ -637,7 +638,12 @@ function applyText(){
 // Scale
 let poids=0,sec=0,tick=null,ch=null,hb=null,buf=[],file=Promise.resolve(),jr=[],fl=[],seen=new Set(),flowNow=0,etape=['step_choose'],stat=()=>t('disc');
 const setStat=f=>{stat=f;scaleUI()};
-function scaleUI(){const on=!!(ch&&dev&&dev.gatt&&dev.gatt.connected);$('led').classList.toggle('on',on);$('sn').textContent=on?(dev.name||t('the_scale')):t('no_scale_c');const m=stat();$('s').textContent=on||m===t('disc')?'':m}
+function scaleUI(){const on=!!(ch&&dev&&dev.gatt&&dev.gatt.connected);$('led').classList.toggle('on',on);batUI(on);$('sn').textContent=on?(dev.name||t('the_scale')):t('no_scale_c');const m=stat();$('s').textContent=on||m===t('disc')?'':m}
+// Battery: the scale reports it in its settings message (type 8, byte 4, 0-100 %)
+let bat=null;
+function batUI(on){const e=$('bat');if(!e)return;const ok=on&&bat!=null&&bat>0;e.hidden=!ok;if(!ok)return;
+ $('batf').style.width=bat+'%';$('batn').textContent=bat;e.className='bat'+(bat<20?' low':bat<=40?' mid':'');e.setAttribute('aria-label','Battery '+bat+' %')}
+function setBat(v){if(!(v>=0&&v<=100))return;bat=v;scaleUI()}
 const heure=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
 
 // Acaia protocol: EF DD, type, data, 2 checksum bytes
@@ -673,6 +679,7 @@ function recu(e){
   if(len<5||len>64){buf.shift();continue}
   if(buf.length<len)return;
   const m=buf.splice(0,len);
+  if(m[2]===8&&len>=6){setBat(m[4]&0x7f);continue}
   if(m[2]!==12)continue;
   // weight can arrive as a weight event (5), inside a heartbeat reply (11) or a button event (8)
   if(m[4]===5&&len>=11)showW(wt(m,5));
@@ -685,7 +692,7 @@ function recu(e){
  }
 }
 // Connection: keep one device, reconnect by itself, and re-ask for weights if they stop
-let bufs={},notifs=[],dev=null,lire=null,lastW=0,wake=0,retry=0,manual=false;
+let hbn=0,bufs={},notifs=[],dev=null,lire=null,lastW=0,wake=0,retry=0,manual=false;
 async function setup(){
  setStat(()=>t('connecting'));bufs={};ch=null;
  etape=['step_connect',dev.name||t('the_scale')];
@@ -712,7 +719,7 @@ async function setup(){
  ch=wr;file=Promise.resolve();
  etape=['step_ident'];
  await hello();
- clearInterval(hb);hb=setInterval(()=>send(0,[2,0]),2500);
+ clearInterval(hb);hb=setInterval(()=>{send(0,[2,0]);if(++hbn%24===0)send(6,Array(16).fill(0))},2500);
  retry=0;lastW=Date.now();
  setStat(()=>t('connected',dev.name||t('the_scale')));
 }
@@ -721,6 +728,7 @@ async function hello(){
  send(11,neuf?[0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x30,0x31,0x32,0x33,0x34]:Array(15).fill(0x2d));
  await new Promise(r=>setTimeout(r,400));
  send(12,[9,0,1,1,2,2,5,3,4]);wake=Date.now();
+ await new Promise(r=>setTimeout(r,300));send(6,Array(16).fill(0));
 }
 function failed(e){let d=e&&[e.name,e.message].filter(Boolean).join(' : ');if(!d){try{d=JSON.stringify(e)}catch(x){}}
  const et=etape,dd=d&&d!=='{}'?d:String(e);setStat(()=>t('fail',t(...et),dd))}
@@ -747,7 +755,7 @@ async function connecter(){
    d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
   }
   if(dev&&dev!==d){manual=true;dev.removeEventListener('gattserverdisconnected',lost);try{dev.gatt.disconnect()}catch(x){}}
-  dev=d;manual=false;retry=0;
+  if(dev!==d)bat=null;dev=d;manual=false;retry=0;
   dev.removeEventListener('gattserverdisconnected',lost);dev.addEventListener('gattserverdisconnected',lost);
   await setup();
  }catch(e){failed(e)}
